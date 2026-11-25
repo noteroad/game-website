@@ -1,0 +1,615 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#f6f8fb">
+<meta name="color-scheme" content="light">
+<title>건강 기록장 · 혈당 · 체중 · 혈압</title>
+<link rel="manifest" href="./manifest.webmanifest">
+<link rel="icon" href="./icon.svg" type="image/svg+xml">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="건강 기록장">
+<style>
+:root{--ink:#172b39;--muted:#687b87;--line:#e1e8ee;--bg:#f6f8fb;--paper:#fff;--glucose:#147c6d;--glucose-light:#e6f5f0;--weight:#3268ae;--weight-light:#eaf2fc;--bp:#8053a2;--bp-light:#f3ebfa;--danger:#ae3f42;--shadow:0 2px 11px rgba(19,39,58,.035)}
+*{box-sizing:border-box}html{font-family:system-ui,-apple-system,'Apple SD Gothic Neo','Malgun Gothic',sans-serif;-webkit-text-size-adjust:100%;color:var(--ink);background:var(--bg)}body{margin:0;font-size:16px;line-height:1.36}button,input,select{font:inherit}button{cursor:pointer;touch-action:manipulation}button:disabled{opacity:.38;cursor:default}input{min-width:0}input,select{color:var(--ink)}button:focus-visible,input:focus-visible,select:focus-visible,summary:focus-visible{outline:3px solid #9cc8da;outline-offset:2px}[hidden],.hidden{display:none!important}
+.app{height:100vh;height:100dvh;max-width:560px;margin:0 auto;background:var(--bg);display:flex;flex-direction:column;overflow:hidden;--accent:var(--glucose);--pale:var(--glucose-light)}.app[data-category="weight"]{--accent:var(--weight);--pale:var(--weight-light)}.app[data-category="bp"]{--accent:var(--bp);--pale:var(--bp-light)}
+.header{height:55px;flex:none;padding:0 14px 0 18px;display:flex;align-items:center;justify-content:space-between;border-bottom:1px solid var(--line);background:var(--paper)}.brand{font-size:20px;font-weight:830;letter-spacing:-.65px}.icon-button{border:0;background:transparent;color:#47616f;width:43px;height:43px;display:grid;place-items:center;border-radius:10px}.icon-button:active{background:#eff3f7}.icon-button svg{width:23px;height:23px}
+.screen{flex:1;min-height:0;display:none;flex-direction:column}.screen.active{display:flex}.tabs{flex:none;display:flex;gap:6px;padding:11px 12px 0}.tab{flex:1;border:1px solid var(--line);border-radius:11px 11px 9px 9px;background:#fff;color:#526977;font-weight:790;height:42px;font-size:16px}.tab.active{background:var(--pale);color:var(--accent);border-color:color-mix(in srgb,var(--accent) 30%,white);box-shadow:inset 0 -3px var(--accent)}
+.editor{background:#fff;border:1px solid var(--line);border-radius:14px;margin:9px 12px 3px;padding:11px 12px 12px;flex:none;box-shadow:var(--shadow)}.editorhead{display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;gap:6px}.editorhead strong{font-size:17px;letter-spacing:-.3px}.date-open{border:0;background:none;font-size:13px;color:#54717c;font-weight:720;padding:6px 0}.date-box{display:flex;align-items:center;gap:7px;margin-bottom:10px}.date-box input{border:1px solid var(--line);background:white;border-radius:8px;min-height:42px;font-size:15px;flex:1;padding:7px}.small-button{border:1px solid var(--line);border-radius:8px;padding:9px;background:#fff;color:#436573;font-size:13px;font-weight:730}
+.panel{display:none}.panel.active{display:block}.unit-bar{display:flex;align-items:center;justify-content:flex-end;gap:6px;margin:-3px 0 8px;min-height:29px}.unit-bar>span{font-size:12px;color:var(--muted);margin-right:auto}.unit-select{border:1px solid var(--line);background:#fff;min-height:36px;min-width:46px;border-radius:8px;font-weight:790;font-size:13px;color:#5f7380;padding:3px 9px}.unit-select.selected{background:var(--pale);border-color:var(--accent);color:var(--accent)}
+.fieldgrid{display:grid;grid-template-columns:1fr 1fr;gap:10px}.fieldgrid.single{grid-template-columns:1fr}.fieldgrid.triple{grid-template-columns:repeat(3,minmax(0,1fr));gap:7px}.measure{min-width:0}.measure-title{font-size:14px;font-weight:780;margin:0 0 5px;display:flex;justify-content:space-between;align-items:center;gap:3px}.measure-title small{font-size:11px;font-weight:650;color:var(--muted)}.stepper{border:1.5px solid #d6e0e7;border-radius:10px;background:#fff;height:53px;display:flex;overflow:hidden;align-items:stretch}.stepper:focus-within{border-color:var(--accent)}.stepper button{width:37px;flex:none;border:0;background:#f3f6f8;color:#355968;font-weight:760;font-size:24px;line-height:1;display:flex;align-items:center;justify-content:center}.stepper button:active{background:var(--pale)}.stepper input{border:0;outline:0;flex:1;width:100%;min-width:0;text-align:center;font-size:25px;letter-spacing:-1px;font-weight:840;background:#fff;padding:0 2px;font-variant-numeric:tabular-nums}.stepper input::placeholder{font-weight:560;color:#bac7cf;font-size:19px;letter-spacing:0}.stepper input[readonly]{background:#f8fafb;color:#607987}.fieldgrid.triple .stepper{height:51px}.fieldgrid.triple .stepper button{width:30px;font-size:20px}.fieldgrid.triple .stepper input{font-size:21px}
+.entryline{display:flex;align-items:center;gap:7px;margin-top:9px;min-height:39px}.fast-toggle{flex:none;min-height:39px;border:1px solid var(--line);background:#f8fafb;border-radius:9px;padding:6px 10px;font-size:14px;font-weight:790;color:#526874;display:flex;align-items:center;gap:5px}.fast-toggle[aria-pressed="true"]{border-color:#b2d9cb;background:var(--glucose-light);color:var(--glucose)}.fast-icon{font-size:16px}.memo-wrap{position:relative;flex:1;min-width:0;display:flex;height:40px}.memo-wrap input{width:100%;border:1px solid #d7e0e7;border-radius:9px;padding:7px 35px 7px 10px;font-size:14px;outline-color:var(--accent)}.memo-picker{position:absolute;right:1px;top:1px;height:38px;width:34px;background:#f3f6f8;border:0;border-radius:0 8px 8px 0;font-size:17px;color:#58707e}.memo-menu{position:absolute;right:0;top:43px;z-index:8;display:grid;grid-template-columns:repeat(3,1fr);gap:5px;padding:8px;min-width:min(285px,calc(100vw - 40px));background:white;border:1px solid var(--line);border-radius:11px;box-shadow:0 6px 25px #001b3030}.memo-menu button{min-height:38px;border:1px solid #e0e8eb;background:#f8fafb;color:#425e68;border-radius:7px;font-size:13px;font-weight:730}
+.prediction{color:var(--glucose);font-size:12px;margin:7px 0 0;padding-left:1px;font-weight:730;min-height:0}.save{display:block;margin-top:10px;border:0;border-radius:10px;background:var(--accent);color:white;font-size:17px;font-weight:840;height:46px;width:100%}.save:active{filter:brightness(.92)}.bmi-preview{min-height:20px;margin:7px 0 0;font-size:13px;font-weight:730;color:var(--weight)}
+.recent{flex:1;min-height:0;margin:3px 12px 0;display:flex;flex-direction:column}.date-nav{flex:none;min-height:50px;display:flex;align-items:center;justify-content:space-between;gap:5px}.nav-arrow{border:1px solid var(--line);background:#fff;border-radius:9px;width:44px;height:44px;font-weight:660;font-size:26px;color:#506674;line-height:1}.date-center{border:0;background:none;min-height:43px;flex:1;min-width:0;font-size:16px;font-weight:830;color:var(--ink);white-space:nowrap}.date-center small{display:block;color:var(--muted);font-size:11px;font-weight:590;line-height:1}.list-tools{height:33px;display:flex;align-items:center;justify-content:space-between;gap:6px;flex:none;padding:0 1px 5px}.list-tools strong{font-size:13px;color:#5c727e}.list-tools .tools-right{display:flex;gap:12px}.text-link{border:0;background:none;color:#42736f;font-weight:780;font-size:13px;padding:4px 1px}.list{flex:1;min-height:0;overflow:auto;overscroll-behavior:contain;padding-bottom:max(9px,env(safe-area-inset-bottom));scrollbar-width:thin}.listitem{background:#fff;border:1px solid var(--line);border-left:4px solid var(--glucose);border-radius:11px;margin:0 0 7px;padding:10px 10px 9px;box-shadow:var(--shadow)}.listitem.type-weight{border-left-color:var(--weight)}.listitem.type-bp{border-left-color:var(--bp)}.row-top{display:flex;align-items:center;justify-content:space-between;gap:7px;min-height:24px}.time{font-size:13px;font-weight:760;color:#657986}.fasting-pill,.kind-pill{font-size:11px;border-radius:5px;background:var(--glucose-light);padding:2px 6px;color:var(--glucose);font-weight:780}.kind-pill.weight{background:var(--weight-light);color:var(--weight)}.kind-pill.bp{background:var(--bp-light);color:var(--bp)}.mini-action{border:1px solid #dce5e9;border-radius:7px;background:#fff;color:#526f7b;font-size:13px;font-weight:760;min-width:52px;min-height:36px;padding:4px 8px}.metrics{display:grid;grid-template-columns:1fr 1fr;gap:12px;padding-top:3px}.metrics.single{grid-template-columns:1fr}.metric{min-width:0}.metric-label{display:block;font-size:12px;color:#6a7e89;font-weight:700;margin-bottom:1px}.metric-val{font-size:23px;line-height:1.15;font-weight:840;letter-spacing:-.7px;font-variant-numeric:tabular-nums}.metric-val>small{font-size:12px;color:#6d7f89;letter-spacing:0;font-weight:700}.metric-val.blank{color:#b7c3c9}.type-weight .metric-val{color:#244e83}.type-bp .metric-val{color:#583774}.note{font-size:12px;margin-top:6px;color:#667984;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.empty{border:1px dashed #d6e0e8;border-radius:11px;background:#fff;color:#82929a;text-align:center;padding:20px 10px;font-size:14px}
+.edit-box{margin-top:9px;border-top:1px solid var(--line);padding-top:10px}.edit-fieldgrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}.edit-fieldgrid.triple{grid-template-columns:repeat(3,minmax(0,1fr))}.edit-field label{display:block;font-size:12px;font-weight:780;color:#607785;margin-bottom:3px}.edit-field input{width:100%;border:1px solid #d4e0e5;border-radius:8px;padding:8px 9px;font-size:18px;min-height:43px;font-weight:730}.edit-fieldgrid.triple input{font-size:16px;padding:8px 5px}.edit-fast{display:flex;align-items:center;gap:7px;font-size:14px;font-weight:760;margin:9px 0}.edit-fast input{width:19px;height:19px;accent-color:var(--glucose)}.edit-extra{margin:8px 0}.edit-extra summary{font-size:13px;color:#5b7786;font-weight:730;cursor:pointer;padding:3px 0}.edit-extra .edit-field{margin-top:7px}.edit-actions{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-top:9px}.edit-actions button{min-height:42px;border:1px solid #d8e1e7;border-radius:9px;background:#fff;color:#526979;font-size:14px;font-weight:770}.edit-actions .edit-save{background:var(--accent);color:#fff;border-color:var(--accent)}.edit-actions .edit-delete{color:var(--danger);padding:0 13px}
+.page-title{display:flex;align-items:center;gap:10px;padding:12px 13px;flex:none}.back{border:1px solid var(--line);background:#fff;border-radius:9px;font-weight:750;color:#426773;font-size:14px;min-height:39px;padding:7px 10px}.page-title h1{font-size:21px;margin:0;letter-spacing:-.4px}.filters{display:flex;gap:5px;padding:0 12px 9px;flex:none}.filters button{flex:1;min-width:0;background:#fff;border:1px solid var(--line);border-radius:9px;color:#58707e;font-size:14px;font-weight:750;height:37px}.filters button.active{background:#e6f5f0;border-color:#94c9b9;color:#126d60}.historylist{margin:0 12px}.dateheading{font-size:13px;color:#5f7582;font-weight:820;padding:10px 2px 6px}
+.scroll-page{overflow-y:auto;flex:1;min-height:0;padding:0 12px 30px}.section-card{background:#fff;border:1px solid var(--line);border-radius:13px;margin:0 0 10px;padding:14px}.section-card h2{font-size:16px;margin:0 0 12px}.toggle-row{display:flex;align-items:center;justify-content:space-between;min-height:48px;border-bottom:1px solid #eef2f4;gap:8px;font-size:16px;font-weight:730}.toggle-row:last-child{border-bottom:0}.toggle-row input{width:24px;height:24px;accent-color:#18766a}.settings-sub{font-size:13px;color:#637e88;margin:5px 0 12px}.settings-label{display:block;font-size:13px;font-weight:760;color:#5b707e;margin-bottom:5px}.settings-number{height:43px;padding:7px 10px;width:100%;font-size:18px;font-weight:750;border:1px solid #d5e1e8;border-radius:9px}.settings-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}.settings-grid.two{grid-template-columns:1fr 1fr}.setting-action{border:1px solid #d4e1e7;background:#fff;color:#426b75;height:41px;width:100%;border-radius:9px;font-weight:740;margin-top:9px;font-size:14px}.settings-card details summary{font-weight:790;cursor:pointer;padding:5px 0}.small-note{font-size:12px;color:#728692;line-height:1.55;margin:8px 0 0}.danger-action{color:var(--danger)}
+.stats-grid{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:10px}.stat{border:1px solid var(--line);background:white;border-radius:11px;padding:12px;min-height:82px}.stat-label{font-size:12px;color:#6c808b;font-weight:690;margin-bottom:5px}.stat-value{font-size:25px;font-weight:870;letter-spacing:-.8px}.stat-unit{font-size:12px;color:#718490;font-weight:660}.chart-card{padding:12px 10px}.chart-caption{display:flex;align-items:center;justify-content:space-between;font-size:14px;font-weight:790;margin-bottom:8px;padding:0 4px}.chart{min-height:184px}.chart svg{display:block;width:100%;height:auto}.legend{display:flex;align-items:center;gap:15px;margin:7px 4px 0;color:#617682;font-size:12px}.legend i{display:inline-block;width:18px;height:3px;border-radius:3px;margin-right:4px;vertical-align:middle}.trend-note{margin-top:10px;padding:10px;background:#f6f9fb;border:1px solid #e7edf0;border-radius:9px;color:#617784;font-size:12px;line-height:1.6}.trend-note strong{color:#3c6171}.trend-cat{display:flex;gap:6px;margin-bottom:10px}.trend-cat button{flex:1;border:1px solid var(--line);background:#fff;border-radius:9px;height:39px;font-size:14px;color:#57707d;font-weight:780}.trend-cat button.active{background:var(--pale);border-color:var(--accent);color:var(--accent)}
+.toast{position:fixed;z-index:20;bottom:calc(14px + env(safe-area-inset-bottom));left:50%;transform:translateX(-50%);background:#243c4b;color:#fff;border-radius:10px;padding:10px 14px;box-shadow:0 4px 20px #0002;font-size:13px;max-width:calc(100vw - 26px);text-align:center;pointer-events:none}.toast.error{background:#983f42}
+@media(max-width:355px){.editor{margin:7px 8px 2px;padding:10px 9px}.tabs{padding:8px 8px 0}.recent{margin:3px 8px 0}.stepper button{width:32px}.stepper input{font-size:23px}.fieldgrid{gap:7px}.fieldgrid.triple .stepper button{width:25px}.fieldgrid.triple .stepper input{font-size:18px}.header{padding:0 11px}.date-center{font-size:14px}}
+@media(max-height:620px){.editor{padding-top:8px;padding-bottom:9px}.editorhead{margin-bottom:5px}.unit-bar{margin-bottom:5px}.stepper{height:47px}.save{height:43px;margin-top:7px}.date-nav{min-height:46px}.tabs{padding-top:6px}}
+@media(min-width:600px){.app{border-left:1px solid var(--line);border-right:1px solid var(--line);box-shadow:0 0 18px #15394b0c}}
+
+/* Compact, higher-contrast controls and full-screen natural scrolling */
+:root{--line:#cbd8e0;--bg:#f2f6f9;--glucose-light:#e1f3ed;--weight-light:#e4eefb;--bp-light:#f0e7f8}
+.app{background:var(--bg)}
+#home.screen.active{overflow-y:auto;overscroll-behavior-y:contain;display:block;scrollbar-width:thin}
+.tabs{padding-top:8px;gap:8px}.tab{border:1.5px solid #c7d5de;border-radius:10px;box-shadow:0 1px 3px #20405508;background:#fff}
+.editor{margin:8px 12px 2px;border:1.5px solid #bdcdd8;box-shadow:0 3px 13px #15394b0c;padding:10px 12px 11px}
+.editorhead{margin-bottom:8px;position:relative}.editor-head-actions{display:flex;align-items:center;gap:7px}
+.date-open,.unit-trigger{min-height:32px;padding:5px 8px;font-size:13px;font-weight:800;white-space:nowrap;border:1.5px solid #cedde5;border-radius:8px;background:#f6f9fb;color:#3c5d6e}
+.unit-control{position:relative}.unit-trigger{color:var(--accent);border-color:color-mix(in srgb,var(--accent) 25%,#cedde5);background:var(--pale)}
+.unit-menu{position:absolute;right:0;top:calc(100% + 5px);z-index:15;display:flex;gap:5px;padding:7px;background:#fff;border:1.5px solid #b9cbd6;border-radius:10px;box-shadow:0 10px 28px #25435b2e}
+.unit-select{min-width:45px;min-height:42px;border:1.5px solid #c9d7df}.unit-select.selected{border-color:var(--accent);background:var(--pale)}
+.measure-title{font-size:14px;margin-bottom:5px}.measure-title small{font-size:12px;font-weight:760}
+.stepper{height:48px;border:1.6px solid #b9ccd8}.stepper button{background:#e9f0f5;width:37px;font-size:23px;border-right:1px solid #d3e0e6}.stepper button:last-child{border-right:0;border-left:1px solid #d3e0e6}.stepper input{font-size:24px}
+.entryline{margin-top:7px;min-height:38px}.fast-toggle{border:1.5px solid #c2d2dd}.memo-wrap{height:39px}.memo-wrap input{border:1.5px solid #c3d3dc}.memo-picker{border-left:1px solid #d0dde3;height:36px}
+.save{margin-top:8px;height:44px;box-shadow:0 2px 4px #153e4d18}.prediction{font-size:12px}
+.recent{margin:4px 12px 0;display:block;min-height:0}.date-nav{min-height:47px}.nav-arrow{border:1.5px solid #bacbd7}.list-tools{height:33px;border-bottom:1px solid #d6e2e9;margin-bottom:8px}
+#recentList.list{flex:none;overflow:visible;min-height:0;padding-bottom:24px}#recentList .listitem{margin-bottom:9px}
+.listitem{border-width:1.5px;border-left-width:6px;box-shadow:0 1px 6px #2b42571a;padding:10px 11px;background:#eff9f4;border-color:#acd8c6;border-left-color:var(--glucose)}
+.listitem.type-weight{background:#eaf2fc;border-color:#aec7e7;border-left-color:var(--weight)}
+.listitem.type-bp{background:#f3edfa;border-color:#cbb7df;border-left-color:var(--bp)}
+.listitem .metric{padding:2px 3px}.time{color:#445e6c;font-size:13px}.metric-label{color:#4c6673;font-size:12px}.metric-val{color:#12594f}
+.type-weight .metric-val{color:#244e83}.type-bp .metric-val{color:#583774}
+.listitem .mini-action{background:#fff;border:1.5px solid #b7cbd6;color:#425968}.note{color:#4e6470;font-weight:600}
+.edit-box{border-top:1.5px solid #b8cbd3}.edit-field input{background:#fff;border:1.5px solid #bdcdd6}
+.height-lock{display:inline-flex;align-items:center;gap:4px;font-size:12px;font-weight:780;color:#466b88;cursor:pointer;background:#eaf2fc;padding:2px 6px;border-radius:6px;border:1px solid #bfd2e9}
+.height-lock input{accent-color:var(--weight);width:16px;height:16px;margin:0}
+.field-unit{font-size:11px;color:#768a95;margin:2px 0 -13px;position:relative;pointer-events:none}
+.bmi-preview{font-weight:800;color:#2d5d96;min-height:0;margin-top:7px}
+.date-box input{border:1.5px solid #c3d3dc}
+.toast{top:69px;bottom:auto;left:50%;transform:translate(-50%,-8px);background:rgba(28,52,64,.9);border:1px solid #ffffff48;backdrop-filter:blur(8px);border-radius:13px;padding:12px 19px;font-size:17px;font-weight:820;min-width:130px;max-width:calc(100vw - 32px);box-shadow:0 7px 21px #1c303f3e;white-space:normal}
+.toast.error{background:rgba(148,57,62,.92)}
+@media(max-height:700px){.editor{padding-top:8px;padding-bottom:9px}.tabs{padding-top:6px}.editorhead{margin-bottom:6px}.date-nav{min-height:43px}}
+@media(max-width:355px){.editor-head-actions{gap:4px}.date-open,.unit-trigger{padding:5px 6px;font-size:12px}.editor{margin:7px 8px 2px;padding:9px}.recent{margin:4px 8px}.fieldgrid{gap:7px}.tab{height:39px}}
+
+/* v5: balanced form fields and scan-friendly measurement cards */
+.editor{border-color:#aebfc9}
+.measure{background:#f5f8fa;border:1.5px solid #d0dce3;border-radius:11px;padding:6px 6px 7px;display:flex;flex-direction:column;min-width:0}
+.measure-title{height:26px;min-height:26px;display:flex;align-items:center;justify-content:space-between;margin:0 1px 5px;line-height:1.1;color:#385869;font-size:14px}
+.measure-title>span{display:flex;align-items:center;gap:4px;white-space:nowrap}
+.measure-title small{color:#526d7e;font-size:11px}
+.stepper{height:49px;border-color:#b8cad5;background:white;flex:none}.fieldgrid.triple .stepper{height:49px}
+.height-lock{height:23px;min-height:23px;padding:1px 5px;gap:3px;font-size:11px;white-space:nowrap}
+.height-lock input{width:15px;height:15px}
+.fieldgrid.triple .measure{padding:5px 3px 7px}
+.fieldgrid.triple .measure-title{height:26px;min-height:26px;font-size:12px;flex-wrap:nowrap;gap:2px}
+.fieldgrid.triple .measure-title small{font-size:9px}
+.date-box{display:grid;grid-template-columns:1fr;gap:6px;margin:3px 0 10px;padding:11px;border:1.5px solid #bdcfda;background:#f3f8fb;border-radius:11px}
+.date-field-label{color:#415f71;font-size:13px;font-weight:790}
+.date-box input{min-height:44px;width:100%;font-weight:770}
+.date-actions{display:flex;justify-content:flex-end;gap:8px}
+.date-actions button{min-height:38px;padding:6px 12px;font-size:13px}
+.date-actions .date-apply{background:var(--accent);color:#fff;border-color:var(--accent)}
+.listitem{padding:11px 11px 9px;border-radius:13px}
+.listitem .metrics{padding:0;gap:8px;align-items:start}
+.listitem .metric{padding:0 2px;min-width:0}
+.metric-label{font-size:13px;font-weight:820;color:#476879;margin-bottom:3px;line-height:1.2}
+.metric-val{font-size:25px;line-height:1.13;display:flex;align-items:baseline;gap:5px;flex-wrap:wrap}
+.metric-val>small{font-size:11px;color:#57707e;font-weight:740}
+.metric-sub{font-size:11px;color:#567381;font-weight:700}
+.metric-tags{margin-top:6px;display:flex;align-items:center;flex-wrap:wrap;gap:4px;min-height:22px}
+.status-chip{display:inline-flex;align-items:center;width:max-content;max-width:100%;min-height:22px;border-radius:6px;padding:2px 7px;font-size:11px;line-height:1.2;font-weight:820;white-space:nowrap;border:1px solid #d0d9df;background:#f1f4f6;color:#526874}
+.status-chip.ok{background:#d4efe2;border-color:#9acdb4;color:#1b6b50}
+.status-chip.caution{background:#fff0d7;border-color:#f0c785;color:#8b590b}
+.status-chip.danger{background:#ffdee0;border-color:#eeb0b3;color:#a5323a}
+.status-chip.info{background:#e0ebfc;border-color:#b1c7e9;color:#385f9b}
+.status-chip.chosen{background:#caeae2;border-color:#7ab8a5;color:#136657}
+.status-chip.user-tag::before{content:'✓';font-size:11px;margin-right:4px}
+.record-foot{margin-top:8px;padding-top:7px;border-top:1px solid #bdcfd3;display:flex;align-items:center;justify-content:space-between;gap:6px}
+.record-meta{display:flex;align-items:center;gap:5px;min-width:0}
+.record-time{font-size:15px;font-weight:850;line-height:1;color:#415f6f;letter-spacing:-.15px;font-variant-numeric:tabular-nums;background:#ffffffa1;border:1px solid #cbd9e0;border-radius:7px;padding:8px 9px;white-space:nowrap}
+.record-actions{display:flex;align-items:center;justify-content:flex-end;gap:7px}
+.record-actions .mini-action{min-width:59px;min-height:37px;border-radius:8px;font-size:13px;padding:6px 8px}
+.record-actions .edit-action{background:#f3f7fa;color:#344f61;border-color:#a8bbc6}
+.record-actions .copy-action{background:#fff;color:#315e79;border-color:#b2c8d6}
+.note{margin-top:7px;white-space:normal;overflow-wrap:anywhere;font-size:13px;line-height:1.35}
+.list-tools{height:auto;min-height:48px;padding:3px 2px 8px;margin:1px 0 9px;border-bottom:1px solid #d3e0e7;align-items:center}
+.list-tools strong{font-size:14px}
+.list-tools .tools-right{gap:8px}
+.text-link{border:1.3px solid #b8cbd6;background:#fff;border-radius:9px;min-height:37px;padding:7px 11px;color:#355e72;font-weight:790;font-size:13px;white-space:nowrap}
+.text-link:active{background:#e9f1f6}
+.date-nav{min-height:51px}
+.date-center{font-size:17px}
+.date-center small{margin-top:3px}
+.toast{min-width:max-content;max-width:calc(100vw - 24px);box-sizing:border-box;padding:11px 18px;background:#243b4a;backdrop-filter:none;border:1px solid #536b77;white-space:nowrap;font-size:16px;line-height:1.25;border-radius:11px;box-shadow:0 6px 22px #101f2b40}
+.toast.error{white-space:normal;min-width:0;width:max-content;background:#96363a;border-color:#bc676b}
+@media(max-width:355px){.measure{padding:5px 4px 6px}.measure-title{font-size:13px}.height-lock{padding:0 3px}.status-chip{font-size:10px;padding:2px 5px}.listitem{padding:9px}.record-actions{gap:5px}.record-actions .mini-action{min-width:53px;padding:5px}.record-time{font-size:14px;padding:8px 7px}.metric-val{font-size:23px}.text-link{padding:7px 8px}}
+.status-reference{font-size:13px;line-height:1.6;color:#526a77}.status-reference p{margin:10px 0}.status-reference strong{color:#234f64}.reference-caution{border-top:1px solid #dbe5ea;padding-top:9px;font-weight:680}
+
+/* v6: separated entry/reading zones; upper time badge and unified status tags */
+.editor{border:1.5px solid #b5cbd7;border-top:4px solid var(--accent);box-shadow:0 2px 10px rgba(39,69,88,.09);margin-bottom:0}
+.editorhead strong{color:#2c5263}
+.recent{margin:12px 12px 11px;padding:9px 9px 4px;background:#e9eff5;border:1.5px solid #bbcedb;border-radius:14px;box-shadow:0 2px 9px rgba(32,56,74,.07)}
+.recent:before{content:none;display:none}
+.recent .date-nav{min-height:46px;gap:9px}
+.recent .list-tools{margin-top:3px;margin-bottom:8px;border-bottom-color:#beceda}
+.recent .nav-arrow{background:#fff;border-color:#a9c1ce;color:#32586e}
+.recent .date-center{min-height:41px}
+.listitem .metrics{padding:0;gap:10px}
+.listitem .metric{padding:0 2px}
+.record-head{display:grid;grid-template-columns:max-content minmax(0,1fr);align-items:start;gap:6px;margin-bottom:10px;min-height:30px}
+.record-time{display:inline-flex;align-items:center;justify-content:center;min-height:29px;padding:5px 9px;border-radius:8px;border:1.5px solid #adc8d1;background:#fff;color:#315768;font-size:13px;line-height:1.2;font-weight:840;white-space:nowrap;letter-spacing:-.3px}
+.record-tags{display:flex;flex-wrap:wrap;gap:4px;align-items:center;justify-content:flex-end;min-height:29px;min-width:0}
+.record-tags .status-chip{min-height:24px;margin:1px 0}
+.record-foot{justify-content:flex-end;margin-top:9px;padding-top:8px}
+.record-actions{width:auto;gap:7px}
+.record-actions .mini-action{min-height:36px}
+.listitem.type-weight .metrics{grid-template-columns:1fr 1fr}
+.bmi-row{grid-column:1 / -1;border-top:1px solid #c0d3e8;margin-top:5px;padding:8px 4px 0;display:flex;align-items:baseline;gap:8px;color:#365c83}
+.bmi-row .bmi-label{font-size:13px;font-weight:800;color:#476b8b}
+.bmi-row strong{font-size:19px;line-height:1.2;font-weight:860;font-variant-numeric:tabular-nums}
+@media (max-width:355px){.recent{margin:10px 8px 10px;padding:8px 7px 3px}.record-head{gap:4px}.record-time{font-size:12px;padding:5px 6px}.record-tags{gap:3px}.record-tags .status-chip{font-size:10px;padding:3px 5px}.listitem{padding:9px}.record-actions .mini-action{min-width:54px}}
+/* v7 · Equal-weight height / weight / BMI, interactive tap-to-explain tags */
+.listitem.type-weight .metrics{grid-template-columns:repeat(3,minmax(0,1fr));gap:4px;align-items:start}
+.listitem.type-weight .metric{min-width:0;padding:0 2px}
+.listitem.type-weight .metric-val{font-size:clamp(19px,5.25vw,25px);white-space:nowrap;flex-wrap:nowrap;gap:2px;letter-spacing:-.9px}
+.listitem.type-weight .metric-val>small{font-size:10px;letter-spacing:-.25px}
+.status-chip{font-family:inherit;cursor:pointer;touch-action:manipulation;transition:filter .12s,box-shadow .12s;appearance:none}
+.status-chip:active{filter:brightness(.95)}.status-chip[aria-expanded="true"]{outline:2px solid #556c80;outline-offset:1px}
+.tag-tip{position:fixed;z-index:1000;width:min(290px,calc(100vw - 24px));background:#fff;color:#243d4d;border:1.5px solid #aabfc9;border-radius:13px;box-shadow:0 12px 35px #1e364641;padding:12px 13px 13px;text-align:left}
+.tag-tip-head{display:flex;justify-content:space-between;align-items:center;gap:12px}.tag-tip-head strong{font-size:15px;font-weight:850}
+.tag-tip-head button{width:28px;height:28px;min-width:28px;border:1px solid #d0dbe0;border-radius:7px;background:#f3f7f9;color:#415b6b;font-weight:850;font-size:21px;line-height:1}
+.tag-tip p{font-size:13px;line-height:1.5;color:#526975;margin:8px 0 0;white-space:normal;word-break:keep-all}
+.profile-row{display:grid;grid-template-columns:1fr 1fr;gap:10px}.profile-row label{display:block;font-size:13px;font-weight:800;color:#496577}
+.profile-row input,.profile-row select{display:block;width:100%;margin-top:6px;min-height:44px;border:1.5px solid #baccd7;border-radius:9px;padding:7px 10px;background:#fff;font-size:16px;font-weight:750}
+.profile-row select{appearance:auto}.profile-note{margin-top:8px}
+@media(max-width:355px){.listitem.type-weight .metrics{gap:2px}.listitem.type-weight .metric-val{font-size:19px}.listitem.type-weight .metric-val>small{font-size:9px}.listitem.type-weight .metric-label{font-size:12px}}
+
+/* Final polish: one border per numeric field, muted colours, consistent spacing. */
+:root {
+  --ink:#25343d;--muted:#677783;--line:#d6dfe3;--bg:#f4f6f7;--paper:#fff;
+  --glucose:#3f7567;--glucose-light:#eaf3ee;
+  --weight:#527399;--weight-light:#edf2f8;
+  --bp:#796883;--bp-light:#f2eef4;
+  --danger:#a64d51;--shadow:0 2px 8px #2738460b;
+  --input-bg:#f6f8f9;--step-btn:#e7eef1;--field-line:#d3dde2;
+  --secondary-bg:#eaf0f2;--control-ink:#3c5968;
+}
+html,body{background:var(--bg);color:var(--ink)}
+.header{background:var(--paper);border-bottom-color:var(--line)}
+.icon-button{color:var(--control-ink)}
+.icon-button:active{background:var(--secondary-bg)}
+.app{background:var(--bg)}
+.tab{background:var(--paper);color:var(--muted);border:1px solid var(--line);box-shadow:none}
+.tab.active{background:var(--pale);color:var(--accent);border-color:var(--accent);box-shadow:inset 0 -2px var(--accent)}
+.editor{background:var(--paper);border:1px solid var(--line);border-top:3px solid var(--accent);box-shadow:var(--shadow);border-radius:13px;padding:11px 12px 12px}
+.editorhead strong{color:var(--ink)}
+.date-open,.unit-trigger{color:var(--control-ink);background:var(--input-bg);border:1px solid var(--field-line);box-shadow:none}
+.unit-trigger{color:var(--accent);background:var(--pale)}
+.unit-menu,.memo-menu{background:var(--paper);border:1px solid var(--line);box-shadow:0 6px 20px #1d2e3c29}
+.unit-select{background:var(--paper);border-color:var(--field-line);color:var(--control-ink)}
+.unit-select.selected{background:var(--pale);border-color:var(--accent);color:var(--accent)}
+/* Outer field is the only container. The stepper inside has no second border. */
+.measure,.fieldgrid.triple .measure{background:var(--input-bg);border:1px solid var(--field-line);border-radius:10px;padding:7px 7px 8px;box-shadow:none;transition:border-color .12s}
+.measure:focus-within{border-color:var(--accent);box-shadow:0 0 0 1px var(--accent)}
+.measure-title,.fieldgrid.triple .measure-title{height:23px;min-height:23px;margin:0 1px 6px;color:var(--ink);font-size:14px;font-weight:790}
+.measure-title small,.fieldgrid.triple .measure-title small{color:var(--muted);font-size:11px}
+.stepper,.fieldgrid.triple .stepper{height:43px;border:0;border-radius:0;background:transparent;overflow:visible;gap:3px;box-shadow:none}
+.stepper:focus-within{border:0;box-shadow:none}
+.stepper button,.stepper button:last-child,.fieldgrid.triple .stepper button{border:0;border-radius:7px;background:var(--step-btn);color:var(--control-ink);width:36px;min-width:0;font-size:23px}
+.stepper button:active{background:var(--pale);color:var(--accent)}
+.stepper input,.stepper input[readonly]{background:transparent;border:0;color:var(--ink);font-size:25px;padding:0 1px;min-width:0}
+.stepper input[readonly]{color:var(--muted)}
+.stepper input::placeholder{color:#adb8bf}
+.fieldgrid.triple .measure{padding:7px 4px 8px}
+.fieldgrid.triple .measure-title{font-size:13px;margin:0 1px 6px}
+.fieldgrid.triple .stepper button{width:27px;font-size:20px}
+.fieldgrid.triple .stepper input{font-size:21px}
+.height-lock{background:var(--weight-light);border:1px solid var(--field-line);color:var(--weight)}
+.height-lock input{accent-color:var(--weight)}
+.fast-toggle{background:var(--input-bg);border:1px solid var(--field-line);color:var(--control-ink)}
+.fast-toggle[aria-pressed="true"]{background:var(--glucose-light);border-color:var(--glucose);color:var(--glucose)}
+.memo-wrap input,.memo-menu button,.memo-picker{background:var(--input-bg);border-color:var(--field-line);color:var(--ink)}
+.memo-picker{color:var(--control-ink)}
+.memo-menu button{border:1px solid var(--field-line)}
+.date-box{background:var(--input-bg);border:1px solid var(--field-line)}
+.date-field-label{color:var(--control-ink)}
+.date-box input{background:var(--paper);color:var(--ink);border:1px solid var(--field-line)}
+.small-button{background:var(--paper);color:var(--control-ink);border-color:var(--field-line)}
+.date-actions .date-apply,.save{background:var(--accent);color:#fff;border-color:var(--accent)}
+.save{box-shadow:none;border-radius:9px}
+.prediction{color:var(--glucose)}
+.bmi-preview{color:var(--weight)}
+.recent{background:var(--secondary-bg);border:1px solid var(--line);box-shadow:none;border-radius:13px;margin-top:11px}
+.date-center{color:var(--ink)}
+.date-center small{color:var(--muted)}
+.nav-arrow{background:var(--paper);color:var(--control-ink);border:1px solid var(--line)}
+.list-tools{border-bottom-color:var(--line)}
+.list-tools strong{color:var(--muted)}
+.text-link{background:var(--paper);border:1px solid var(--line);color:var(--control-ink);box-shadow:none}
+.text-link:active{background:var(--input-bg)}
+.listitem{background:#edf5f0;border:1px solid #c6ded1;border-left:4px solid var(--glucose);box-shadow:none;border-radius:11px}
+.listitem.type-weight{background:#ecf1f7;border-color:#c8d7e5;border-left-color:var(--weight)}
+.listitem.type-bp{background:#f2eef5;border-color:#d8cddd;border-left-color:var(--bp)}
+.record-time{background:var(--paper);border:1px solid var(--field-line);color:var(--control-ink);border-radius:7px}
+.record-foot,.edit-box{border-color:var(--line)}
+.metric-label,.metric-val>small,.metric-sub,.note{color:var(--muted)}
+.metric-val{color:#315e53}
+.type-weight .metric-val{color:#426385}
+.type-bp .metric-val{color:#6d5b77}
+.record-actions .mini-action,.mini-action{background:var(--paper);color:var(--control-ink);border:1px solid var(--line);box-shadow:none}
+.record-actions .edit-action,.record-actions .copy-action{background:var(--paper);border-color:var(--line);color:var(--control-ink)}
+.empty{background:var(--paper);color:var(--muted);border-color:var(--line)}
+.status-chip,.status-chip.neutral{background:#e5ebee;border:1px solid #ccd6da;color:#445863}
+.status-chip.ok{background:#e0eee6;border-color:#bbd6c5;color:#2f6955}
+.status-chip.caution{background:#f5ebd9;border-color:#e5d3a9;color:#7d5e29}
+.status-chip.danger{background:#f5e1e3;border-color:#e2bfc2;color:#944b54}
+.status-chip.info{background:#e2ebf4;border-color:#bfd0e2;color:#436686}
+.status-chip.chosen{background:#dcebe3;border-color:#a9cebc;color:#316852}
+.status-chip:focus-visible{outline:2px solid var(--accent);outline-offset:1px}
+.tag-tip{background:var(--paper);color:var(--ink);border:1px solid var(--line);box-shadow:0 12px 28px #1b2e3b35}
+.tag-tip p{color:var(--muted)}
+.tag-tip-head button{background:var(--input-bg);color:var(--ink);border-color:var(--line)}
+.section-card,.stat{background:var(--paper);border-color:var(--line)}
+.page-title h1{color:var(--ink)}
+.back,.filters button,.trend-cat button,.setting-action{background:var(--paper);color:var(--control-ink);border-color:var(--line)}
+.filters button.active,.trend-cat button.active{background:var(--glucose-light);border-color:var(--glucose);color:var(--glucose)}
+.profile-row label,.settings-label,.settings-sub,.small-note,.status-reference,.edit-field label,.edit-extra summary,.stat-label,.stat-unit,.legend,.chart-caption,.trend-note,.dateheading{color:var(--muted)}
+.settings-number,.profile-row input,.profile-row select,.edit-field input{background:var(--input-bg);color:var(--ink);border:1px solid var(--line)}
+.toggle-row{border-color:var(--line)}
+.toggle-row input{accent-color:var(--glucose)}
+.trend-note{background:var(--input-bg);border-color:var(--line)}
+.trend-note strong,.status-reference strong{color:var(--ink)}
+.reference-caution{border-top-color:var(--line)}
+.edit-actions button{background:var(--paper);color:var(--control-ink);border:1px solid var(--line)}
+.edit-actions .edit-save{background:var(--accent);color:#fff;border-color:var(--accent)}
+.edit-actions .edit-delete,.danger-action{color:var(--danger)}
+.toast{background:#35444e;color:#fff;border:1px solid #63737c;box-shadow:0 6px 20px #16212b38;white-space:normal;min-width:0;max-width:calc(100vw - 28px);font-size:16px;line-height:1.35;overflow-wrap:break-word}
+.toast.error{background:#8a4145;color:#fff;border-color:#ab6d71}
+/* Low-glare dark palette: charcoal slate, restrained tinted category surfaces. */
+html[data-theme="dark"]{
+ color-scheme:dark;
+ --ink:#e5e9ec;--muted:#aeb9c2;--line:#46515c;--bg:#171c22;--paper:#252d35;
+ --glucose:#98b8a9;--glucose-light:#2e3c36;
+ --weight:#a8bacd;--weight-light:#303b46;
+ --bp:#b9acc2;--bp-light:#3b3540;
+ --danger:#e0a2a7;--shadow:none;
+ --input-bg:#2c353d;--step-btn:#3c4851;--field-line:#4c5963;
+ --secondary-bg:#202830;--control-ink:#d5dce1;
+}
+html[data-theme="dark"] .header{background:var(--paper)}
+html[data-theme="dark"] .editor{background:var(--paper);border-color:var(--line);border-top-color:var(--accent)}
+html[data-theme="dark"] .editorhead strong{color:var(--ink)}
+html[data-theme="dark"] :is(.tab,.nav-arrow,.text-link,.small-button,.unit-select,.date-box input,.record-actions .mini-action,.mini-action,.back,.filters button,.trend-cat button,.setting-action,.edit-actions button){background:var(--paper);color:var(--control-ink);border-color:var(--line);box-shadow:none}
+html[data-theme="dark"] :is(.tab.active,.unit-select.selected){background:var(--pale);border-color:var(--accent);color:var(--accent)}
+html[data-theme="dark"] :is(.date-open,.unit-trigger,.fast-toggle,.memo-wrap input,.memo-picker,.memo-menu button,.profile-row input,.profile-row select,.settings-number,.edit-field input){background:var(--input-bg);color:var(--ink);border-color:var(--field-line)}
+html[data-theme="dark"] .unit-trigger{background:var(--pale);color:var(--accent)}
+html[data-theme="dark"] :is(.measure,.fieldgrid.triple .measure){background:var(--input-bg);border-color:var(--field-line);color:var(--ink)}
+html[data-theme="dark"] .measure:focus-within{border-color:var(--accent);box-shadow:0 0 0 1px var(--accent)}
+html[data-theme="dark"] :is(.measure-title,.measure-title>span){background:transparent;color:var(--ink)}
+html[data-theme="dark"] .measure-title small{color:var(--muted)}
+html[data-theme="dark"] :is(.stepper,.fieldgrid.triple .stepper){background:transparent;border:0;box-shadow:none}
+html[data-theme="dark"] :is(.stepper button,.stepper button:last-child,.fieldgrid.triple .stepper button){background:var(--step-btn);color:var(--control-ink);border:0}
+html[data-theme="dark"] :is(.stepper input,.stepper input[readonly]){background:transparent;border:0;color:var(--ink)}
+html[data-theme="dark"] .stepper input[readonly]{color:var(--muted)}
+html[data-theme="dark"] input::placeholder{color:#9aa7b1;opacity:1}
+html[data-theme="dark"] .height-lock{background:var(--weight-light);border-color:var(--field-line);color:var(--weight)}
+html[data-theme="dark"] .fast-toggle[aria-pressed="true"]{background:var(--glucose-light);border-color:var(--glucose);color:var(--glucose)}
+html[data-theme="dark"] :is(.unit-menu,.memo-menu,.tag-tip){background:var(--paper);color:var(--ink);border-color:var(--line);box-shadow:0 12px 26px #0c131c77}
+html[data-theme="dark"] .memo-menu button{background:var(--input-bg)}
+html[data-theme="dark"] .date-box{background:var(--input-bg);border-color:var(--line)}
+html[data-theme="dark"] :is(.save,.date-actions .date-apply,.edit-actions .edit-save){background:#537e70;color:#fff;border-color:#537e70}
+html[data-theme="dark"] .app[data-category="weight"] :is(.save,.date-actions .date-apply,.edit-actions .edit-save){background:#607e9c;border-color:#607e9c}
+html[data-theme="dark"] .app[data-category="bp"] :is(.save,.date-actions .date-apply,.edit-actions .edit-save){background:#806f91;border-color:#806f91}
+html[data-theme="dark"] .recent{background:var(--secondary-bg);border-color:var(--line);box-shadow:none}
+html[data-theme="dark"] :is(.list-tools,.record-foot,.edit-box,.toggle-row){border-color:var(--line)}
+html[data-theme="dark"] .date-center{color:var(--ink)}
+html[data-theme="dark"] :is(.date-center small,.list-tools strong,.metric-label,.metric-val>small,.metric-sub,.note,.settings-label,.settings-sub,.small-note,.status-reference,.edit-field label,.edit-extra summary,.date-field-label,.dateheading,.stat-label,.stat-unit,.legend,.trend-note,.chart-caption,.profile-row label){color:var(--muted)}
+html[data-theme="dark"] .listitem{background:#27352f;border-color:#435d50;border-left-color:#83a999;box-shadow:none}
+html[data-theme="dark"] .listitem.type-weight{background:#2b3641;border-color:#4b6276;border-left-color:#91a9c2}
+html[data-theme="dark"] .listitem.type-bp{background:#352e39;border-color:#66576d;border-left-color:#ac9ab6}
+html[data-theme="dark"] :is(.listitem .metric-val,.type-weight .metric-val,.type-bp .metric-val){color:var(--ink)}
+html[data-theme="dark"] .record-time{background:#34414a;border-color:var(--field-line);color:var(--ink)}
+html[data-theme="dark"] .empty{background:var(--paper);border-color:var(--line);color:var(--muted)}
+html[data-theme="dark"] :is(.status-chip,.status-chip.neutral){background:#3a454e;color:#dae1e5;border-color:#62717b}
+html[data-theme="dark"] .status-chip.ok{background:#324e40;color:#c4e3cc;border-color:#648873}
+html[data-theme="dark"] .status-chip.caution{background:#554734;color:#f3dcb1;border-color:#87714d}
+html[data-theme="dark"] .status-chip.danger{background:#553b41;color:#f0c8cc;border-color:#90626b}
+html[data-theme="dark"] .status-chip.info{background:#354a5b;color:#d0e0f0;border-color:#647d93}
+html[data-theme="dark"] .status-chip.chosen{background:#344f43;color:#c8e8d4;border-color:#6b8f7a}
+html[data-theme="dark"] .kind-pill{background:#354f45;color:#c5e7d3}
+html[data-theme="dark"] .kind-pill.weight{background:#394e64;color:#d7e5f3}
+html[data-theme="dark"] .kind-pill.bp{background:#57475b;color:#eadbea}
+html[data-theme="dark"] .tag-tip p{color:var(--muted)}
+html[data-theme="dark"] .tag-tip-head button{background:var(--input-bg);color:var(--ink);border-color:var(--line)}
+html[data-theme="dark"] :is(.section-card,.stat){background:var(--paper);border-color:var(--line)}
+html[data-theme="dark"] :is(.filters button.active,.trend-cat button.active){background:var(--glucose-light);border-color:var(--glucose);color:#c6dfd3}
+html[data-theme="dark"] .trend-note{background:var(--input-bg);border-color:var(--line)}
+html[data-theme="dark"] :is(.trend-note strong,.status-reference strong){color:var(--ink)}
+html[data-theme="dark"] .reference-caution{border-top-color:var(--line)}
+html[data-theme="dark"] :is(.edit-actions .edit-delete,.danger-action){color:var(--danger)}
+html[data-theme="dark"] .toast{background:#3d4b55;border-color:#697780;color:#f1f4f5}
+html[data-theme="dark"] .toast.error{background:#774448;border-color:#aa777a}
+html[data-theme="dark"] .chart svg text{fill:var(--muted)}
+html[data-theme="dark"] .chart svg line{stroke:var(--line)}
+html[data-theme="dark"] #a1cBox [style*="color:#315c73"],html[data-theme="dark"] #a1cBox [style*="color:#738a95"]{color:var(--ink)!important}
+html[data-theme="dark"] #a1cBox [style*="color:#69808e"]{color:var(--muted)!important}
+@media (max-width:355px){
+ .measure,.fieldgrid.triple .measure{padding:6px 4px 7px}
+ .measure-title{font-size:13px}
+ .fieldgrid.triple .measure-title{font-size:12px}
+ .stepper button{width:31px}
+ .fieldgrid.triple .stepper button{width:23px;font-size:20px}
+ .fieldgrid.triple .stepper input{font-size:18px}
+ .listitem.type-weight .metric-val{font-size:19px}
+}
+@media (max-width:340px){.fieldgrid.triple{gap:5px}.fieldgrid.triple .measure{padding-left:3px;padding-right:3px}.fieldgrid.triple .stepper{gap:1px}.fieldgrid.triple .stepper button{width:21px}.fieldgrid.triple .measure-title small{font-size:9px}}
+
+/* Compact, unbroken success notifications. Long warnings wrap between words. */
+.toast{width:max-content;max-width:calc(100vw - 28px);word-break:keep-all;overflow-wrap:break-word;padding:10px 15px}
+.toast.error{max-width:calc(100vw - 28px);word-break:keep-all;overflow-wrap:anywhere}
+/* v9: direct actions, focused editing, legible empty numeric fields, compact launch preference */
+.record-actions .delete-action{background:#fff7f6;color:#a24f53;border-color:#e0bfbd;min-width:48px}
+.record-actions .delete-action:active{background:#f7e7e5}
+.listitem.editing-record{border:2px solid #b08a54;border-left:6px solid #b08a54;background:#fff9ec;box-shadow:0 0 0 2px #c8aa6b24}
+.listitem.editing-record .edit-box{border-top-color:#d7bb8d}
+.listitem.editing-record .edit-action{background:#786341;color:#fff;border-color:#786341}
+.home-tab-setting{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:11px 0 1px;font-size:15px;font-weight:750;color:var(--ink)}
+.home-tab-setting select{min-height:43px;min-width:105px;border:1px solid var(--field-line);border-radius:9px;padding:7px 11px;background:var(--input-bg);font-weight:760;color:var(--ink)}
+.stepper input::placeholder{color:#7e8d97;opacity:1;font-weight:760;font-size:22px}
+.stat.compact .stat-value{font-size:clamp(18px,5vw,23px);letter-spacing:-.5px;white-space:nowrap}
+.stat.compact .stat-unit{display:block;margin-top:2px;font-size:12px}
+html[data-theme="dark"] .record-actions .delete-action{background:#48383a;color:#f0bec1;border-color:#866166}
+html[data-theme="dark"] .listitem.editing-record{background:#38352e;border:2px solid #a69a73;border-left:6px solid #b4a37d;box-shadow:0 0 0 2px #d1b77a14}
+html[data-theme="dark"] .listitem.editing-record .edit-box{border-top-color:#7e7666}
+html[data-theme="dark"] .listitem.editing-record .edit-action{background:#695f49;color:#f4eee0;border-color:#978a6b}
+html[data-theme="dark"] .home-tab-setting select{color:var(--ink);background:var(--input-bg);border-color:var(--field-line)}
+html[data-theme="dark"] .stepper input::placeholder{color:#aebbc4;opacity:1}
+@media(max-width:355px){.record-actions{gap:4px}.record-actions .mini-action{min-width:0;padding:5px 7px;font-size:12px}.record-actions .delete-action{min-width:42px}}
+</style>
+</head>
+<body>
+<div id="app" class="app" data-category="glucose">
+<header class="header"><div class="brand">건강 기록장</div><button id="gear" class="icon-button" type="button" aria-label="설정 열기" title="설정"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 15.5a3.5 3.5 0 1 0 0-7 3.5 3.5 0 0 0 0 7Z"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06-1.9 1.9-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1.01 1.53V20H9v-.08a1.65 1.65 0 0 0-1.01-1.53 1.65 1.65 0 0 0-1.82.33l-.06.06-1.9-1.9.06-.06A1.65 1.65 0 0 0 4.6 15 1.65 1.65 0 0 0 3.07 14H3v-4h.07A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06 1.9-1.9.06.06A1.65 1.65 0 0 0 7.99 5.6 1.65 1.65 0 0 0 9 4.07V4h6v.07a1.65 1.65 0 0 0 1.01 1.53 1.65 1.65 0 0 0 1.82-.33l.06-.06 1.9 1.9-.06.06A1.65 1.65 0 0 0 19.4 9a1.65 1.65 0 0 0 1.53 1H21v4h-.07A1.65 1.65 0 0 0 19.4 15Z"/></svg></button></header>
+<main id="home" class="screen active">
+  <nav class="tabs" id="tabs" aria-label="기록 종류"><button class="tab" type="button" data-tab="weight">체중</button><button class="tab active" type="button" data-tab="glucose">혈당</button><button class="tab" type="button" data-tab="bp">혈압</button></nav>
+  <section class="editor" aria-label="새 기록">
+    <div class="editorhead"><strong id="editorName">혈당 입력</strong><div class="editor-head-actions"><div class="unit-control"><button id="unitToggle" class="unit-trigger" type="button" aria-expanded="false" aria-label="숫자 조절 단위 선택">± <span id="unitLabel">1</span> ▾</button><div id="unitMenu" class="unit-menu hidden" role="group" aria-label="숫자 조절 단위"><button class="unit-select selected" type="button" data-unit="1">1</button><button class="unit-select" type="button" data-unit="10">10</button><button class="unit-select" type="button" data-unit="100">100</button><button id="unitDecimal" class="unit-select hidden" type="button" data-unit="0.1">0.1</button></div></div><button id="dateToggle" class="date-open" type="button">시간 변경 ▾</button></div></div>
+    <form id="entryForm" novalidate>
+      <div id="dateBox" class="date-box hidden"><label class="date-field-label" for="entryDate">저장할 날짜와 시간</label><input id="entryDate" type="datetime-local" aria-label="저장할 날짜와 시간"><div class="date-actions"><button id="autoDate" class="small-button" type="button">현재 시각 사용</button><button id="dateApply" class="small-button date-apply" type="button">시간 적용</button></div></div>
+      <div id="glucosePanel" class="panel active"><div id="glucoseGrid" class="fieldgrid">
+        <div class="measure"><div class="measure-title"><span>혈당</span><small>mg/dL</small></div><div class="stepper"><button type="button" data-bump="entryGlucose" data-direction="-1" aria-label="혈당 감소">−</button><input id="entryGlucose" type="number" min="1" max="1000" step="1" inputmode="numeric" placeholder="0" aria-label="혈당"><button type="button" data-bump="entryGlucose" data-direction="1" aria-label="혈당 증가">+</button></div></div>
+        <div class="measure" id="insulinField"><div class="measure-title"><span>인슐린</span><small>U</small></div><div class="stepper"><button type="button" data-bump="entryDose" data-direction="-1" aria-label="인슐린 감소">−</button><input id="entryDose" type="number" min="0" max="1000" step="any" inputmode="decimal" placeholder="0" aria-label="인슐린"><button type="button" data-bump="entryDose" data-direction="1" aria-label="인슐린 증가">+</button></div></div>
+      </div><div id="suggestLine" class="prediction hidden" role="status"></div></div>
+      <div id="weightPanel" class="panel"><div class="fieldgrid">
+        <div class="measure"><div class="measure-title"><span>키 <small>cm</small></span><label class="height-lock"><input id="heightLock" type="checkbox" aria-label="키 고정"> 고정</label></div><div class="stepper"><button type="button" data-bump="entryHeight" data-direction="-1" aria-label="키 감소">−</button><input id="entryHeight" type="number" min="80" max="250" step="any" inputmode="decimal" placeholder="0" aria-label="키 (cm)"><button type="button" data-bump="entryHeight" data-direction="1" aria-label="키 증가">+</button></div></div>
+        <div class="measure"><div class="measure-title"><span>체중</span><small>kg</small></div><div class="stepper"><button type="button" data-bump="entryWeight" data-direction="-1" aria-label="체중 감소">−</button><input id="entryWeight" type="number" min="1" max="400" step="any" inputmode="decimal" placeholder="0" aria-label="체중"><button type="button" data-bump="entryWeight" data-direction="1" aria-label="체중 증가">+</button></div></div>
+      </div><div id="bmiLine" class="bmi-preview" aria-live="polite"></div></div>
+      <div id="bpPanel" class="panel"><div class="fieldgrid triple">
+        <div class="measure"><div class="measure-title"><span>수축기</span><small>mmHg</small></div><div class="stepper"><button type="button" data-bump="entrySys" data-direction="-1" aria-label="수축기 감소">−</button><input id="entrySys" type="number" min="40" max="300" step="1" inputmode="numeric" placeholder="0" aria-label="수축기"><button type="button" data-bump="entrySys" data-direction="1" aria-label="수축기 증가">+</button></div></div>
+        <div class="measure"><div class="measure-title"><span>이완기</span><small>mmHg</small></div><div class="stepper"><button type="button" data-bump="entryDia" data-direction="-1" aria-label="이완기 감소">−</button><input id="entryDia" type="number" min="20" max="200" step="1" inputmode="numeric" placeholder="0" aria-label="이완기"><button type="button" data-bump="entryDia" data-direction="1" aria-label="이완기 증가">+</button></div></div>
+        <div class="measure"><div class="measure-title"><span>심박수</span><small>회/분</small></div><div class="stepper"><button type="button" data-bump="entryPulse" data-direction="-1" aria-label="심박수 감소">−</button><input id="entryPulse" type="number" min="20" max="250" step="1" inputmode="numeric" placeholder="0" aria-label="심박수"><button type="button" data-bump="entryPulse" data-direction="1" aria-label="심박수 증가">+</button></div></div>
+      </div></div>
+      <div class="entryline"><button id="fastingBtn" class="fast-toggle" type="button" aria-pressed="false"><span id="fastIcon" class="fast-icon">○</span> 공복</button><div class="memo-wrap"><input id="entryNote" type="text" maxlength="500" placeholder="메모 (선택)" aria-label="메모"><button id="memoPicker" type="button" class="memo-picker" aria-label="메모 선택" aria-expanded="false">⌄</button><div id="memoMenu" class="memo-menu hidden"><button type="button" data-memo="식전">식전</button><button type="button" data-memo="식후">식후</button><button type="button" data-memo="운동 전">운동 전</button><button type="button" data-memo="운동 후">운동 후</button><button type="button" data-memo="취침 전">취침 전</button><button type="button" data-memo="기타">기타</button></div></div></div>
+      <button class="save" id="entrySave" type="submit">기록 저장</button>
+    </form>
+  </section>
+  <section class="recent" aria-label="날짜별 기록"><div class="date-nav"><button id="prevDate" class="nav-arrow" type="button" aria-label="전날">‹</button><button id="currentDate" class="date-center" type="button" title="오늘로 이동">11월 25일 (수)<small>오늘</small></button><button id="nextDate" class="nav-arrow" type="button" aria-label="다음 날">›</button></div><div class="list-tools"><strong id="countLabel">기록 0건</strong><div class="tools-right"><button id="openTrend" class="text-link" type="button">추세 보기</button><button id="openHistory" class="text-link" type="button">전체 보기 ›</button></div></div><div id="recentList" class="list"></div></section>
+</main>
+<section id="history" class="screen"><div class="page-title"><button class="back" type="button" data-back>‹ 기록으로</button><h1>전체 기록</h1></div><div id="historyFilters" class="filters"><button type="button" class="active" data-filter="all">전체</button><button type="button" data-filter="glucose">혈당</button><button type="button" data-filter="weight">체중</button><button type="button" data-filter="bp">혈압</button></div><div class="list historylist" id="historyList"></div></section>
+<section id="trends" class="screen"><div class="page-title"><button class="back" type="button" data-back>‹ 기록으로</button><h1>기록 추세</h1></div><div class="scroll-page"><div id="trendTabs" class="trend-cat"><button class="active" type="button" data-trend="glucose">혈당</button><button type="button" data-trend="weight">체중</button><button type="button" data-trend="bp">혈압</button></div><div id="periodFilters" class="filters" style="padding:0 0 10px"><button type="button" data-period="7">7일</button><button class="active" type="button" data-period="30">30일</button><button type="button" data-period="90">90일</button></div><div id="trendStats" class="stats-grid"></div><div class="section-card chart-card"><div id="chartCaption" class="chart-caption">기록 변화</div><div id="trendChart" class="chart"></div><div id="chartLegend" class="legend"></div></div><div id="a1cBox" class="section-card hidden"></div><div id="trendNotes" class="trend-note">기록된 측정값을 기준으로 표시합니다.</div></div></section>
+<section id="settings" class="screen"><div class="page-title"><button class="back" type="button" data-back>‹ 기록으로</button><h1>설정</h1></div><div class="scroll-page">
+  <section class="section-card"><h2>사용자 정보</h2>
+    <div class="profile-row"><label for="setAge">만 나이 (세)<input id="setAge" type="number" min="0" max="120" step="1" inputmode="numeric" placeholder="나이 입력"></label><label for="setSex">성별<select id="setSex"><option value="">선택</option><option value="male">남성</option><option value="female">여성</option></select></label></div>
+    <button id="saveProfile" class="setting-action" type="button">사용자 정보 저장</button>
+    <p class="small-note profile-note">성인(만 19세 이상)은 국내 성인 BMI 기준, 만 2~18세는 연령·성별 성장도표의 참고 구간을 적용합니다. 이전 기록에 저장된 연령이 없으면 현재 설정을 사용합니다.</p>
+  </section>
+  <section class="section-card"><h2>기록 기능</h2><label class="toggle-row"><span>인슐린</span><input id="setInsulin" type="checkbox" checked></label><label class="toggle-row"><span>키 · 체중</span><input id="setWeight" type="checkbox" checked></label><label class="toggle-row"><span>혈압 · 심박수</span><input id="setBP" type="checkbox" checked></label></section>
+  <section class="section-card"><h2>화면 설정</h2><label class="toggle-row" for="setDark"><span>다크 모드</span><input id="setDark" type="checkbox"></label><label class="home-tab-setting" for="setHomeTab"><span>처음 열리는 화면</span><select id="setHomeTab" aria-label="처음 열리는 화면 선택"><option value="glucose">혈당</option><option value="weight">체중</option><option value="bp">혈압</option></select></label></section>
+  <section class="section-card"><h2>기록 순서</h2><div class="settings-grid two"><label style="font-size:14px;font-weight:710"><input type="radio" name="order" value="asc"> 오래된 기록부터</label><label style="font-size:14px;font-weight:710"><input type="radio" name="order" value="desc" checked> 최근 기록부터</label></div></section>
+  <section class="section-card settings-card"><details><summary>인슐린 계산 기준</summary><p class="settings-sub">전날 공복 기록에 실제 투여량이 있을 때만 계산합니다.</p><div class="settings-grid"><div><label class="settings-label" for="setLow">감량 기준 이하</label><input class="settings-number" id="setLow" type="number" min="1" max="999" step="1" inputmode="numeric"></div><div><label class="settings-label" for="setHigh">증량 기준 이상</label><input class="settings-number" id="setHigh" type="number" min="2" max="1000" step="1" inputmode="numeric"></div><div><label class="settings-label" for="setStep">조절 단위 U</label><input class="settings-number" id="setStep" type="number" min="0.1" max="100" step="any" inputmode="decimal"></div></div><button id="saveRules" class="setting-action" type="button">계산 기준 저장</button><p class="small-note">사용자가 지정한 계산 규칙입니다. 의학적인 투여량 처방은 아닙니다.</p></details></section>
+  <section class="section-card settings-card"><details><summary>상태 태그의 기준</summary><div class="status-reference"><p><strong>혈당</strong> 70 미만은 저혈당, 54 미만은 특별히 주의가 필요한 낮은 수치입니다. 공복 기록의 상·하한 표시는 위에서 정한 개인 설정 기준을 따릅니다. 그 밖의 혈당 180 이상은 높음, 250 이상은 매우 높음으로 참고 표시합니다.</p><p><strong>혈압</strong> 대한고혈압학회 성인 혈압 분류를 참고합니다. 수축기 140 이상 또는 이완기 90 이상은 1기, 160 이상 또는 100 이상은 2기 혈압 범위이며, 180 이상 또는 120 이상은 매우 높은 수치로 별도 표시합니다. 90/60 미만은 낮은 혈압 범위로 표시합니다.</p><p><strong>심박수</strong> 성인 안정 시 60 미만은 서맥 범위, 100 초과는 빈맥 범위로 표시합니다. 운동·약물·개인차에 따라 달라집니다.</p><p><strong>BMI</strong> 성인(만 19세 이상)은 국내 성인 BMI 기준입니다. 만 2~18세는 2017 국내 성장도표의 성별·연령별 5·85·95백분위수를 참고하며, 입력한 만 나이의 연령별 참고치를 사용합니다. 만 2세 미만은 BMI만으로 성장 상태를 판정하지 않습니다. 성별·연령을 입력하지 않으면 분류를 보류합니다.</p><p class="reference-caution">태그는 기록을 쉽게 읽기 위한 참고 표시로, 한 번의 측정만으로 질환을 진단하지 않습니다. 혈압은 반복 측정 및 의료진의 판단이 필요합니다.</p></div></details></section>
+  <section class="section-card"><h2>앱 다운로드</h2><a class="setting-action" style="display:flex;align-items:center;justify-content:center;text-decoration:none;color:inherit" href="./index.html" download="건강_기록장.html">HTML 파일 다운로드</a><p class="small-note">인터넷 없이 파일로 열 수 있습니다. 웹주소와 HTML 파일의 기록은 자동으로 동기화되지 않습니다. 기록을 옮길 때는 JSON 백업을 사용하세요.</p></section>
+  <section class="section-card"><h2>백업 · 복원</h2><button id="exportJSON" class="setting-action" type="button">기록 전체 백업 (JSON)</button><button id="exportCSV" class="setting-action" type="button">표 파일로 저장 (CSV)</button><button id="importJSON" class="setting-action" type="button">백업 파일 불러오기</button><input id="fileInput" type="file" accept=".json,application/json" hidden><p id="storageStatus" class="small-note">이 기기에 기록이 저장됩니다. 정기적으로 백업해 주세요.</p></section>
+  <section class="section-card"><details><summary>기록 초기화</summary><button id="clearAll" class="setting-action danger-action" type="button">모든 기록 삭제</button></details></section>
+  <p class="small-note" style="padding:0 4px">개인 기록은 외부 서버로 전송되지 않습니다. 브라우저 데이터 삭제·파일 이동·기기 변경 시 기록이 사라질 수 있습니다.</p>
+</div></section>
+</div>
+<div id="toast" class="toast hidden" role="status" aria-live="polite"></div>
+<div id="tagTip" class="tag-tip hidden" role="dialog" aria-label="상태 설명" aria-modal="false"><div class="tag-tip-head"><strong id="tagTipTitle"></strong><button id="tagTipClose" type="button" aria-label="설명 닫기">×</button></div><p id="tagTipBody"></p></div>
+<script>
+(()=>{'use strict';
+const KEY='offline-health-tracker-v3',OLD2='offline-glucose-insulin-simple-v2',OLD1='offline-glucose-insulin-log-v1', K=['glucose','weight','bp'];
+const $=id=>document.getElementById(id),pad=n=>String(n).padStart(2,'0'),round=(n,d=2)=>Math.round((n+1e-10)*10**d)/10**d;
+const localDate=(d=new Date())=>`${d.getFullYear()}-${pad(d.getMonth()+1)}-${pad(d.getDate())}`;
+const localTime=(d=new Date())=>`${localDate(d)}T${pad(d.getHours())}:${pad(d.getMinutes())}`;
+const dayOf=time=>String(time).slice(0,10),shiftDay=(day,diff)=>{const d=new Date(day+'T12:00');d.setDate(d.getDate()+diff);return localDate(d)};
+const validTime=s=>typeof s==='string'&&/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}$/.test(s)&&localTime(new Date(s))===s;
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const id=()=>typeof crypto!=='undefined'&&crypto.randomUUID?crypto.randomUUID():'id'+Date.now()+Math.random().toString(16).slice(2);
+const defaults=()=>({insulin:true,weight:true,bp:true,order:'desc',orderV2:true,low:80,high:130,step:2,fixedHeight:null,age:null,sex:'',theme:'light',homeTab:'glucose'});
+const blank=()=>({version:3,settings:defaults(),records:[]});
+const typeNames={glucose:'혈당',weight:'체중',bp:'혈압'};
+const num=(x,min,max,allowNull=true)=>{if(x===null||x===undefined||x===''){if(allowNull)return null;throw Error('필수 숫자가 없습니다.')}const n=Number(x);if(!Number.isFinite(n)||n<min||n>max)throw Error('숫자 범위를 확인해 주세요.');return n};
+function normSettings(s){const d=defaults();if(!s||typeof s!=='object')return d;for(const k of ['insulin','weight','bp'])if(typeof s[k]==='boolean')d[k]=s[k];if(s.orderV2===true&&(s.order==='asc'||s.order==='desc'))d.order=s.order;const lo=Number(s.low),hi=Number(s.high),step=Number(s.step);if(Number.isInteger(lo)&&lo>=1&&lo<1000)d.low=lo;if(Number.isInteger(hi)&&hi>d.low&&hi<=1000)d.high=hi;if(Number.isFinite(step)&&step>0&&step<=100)d.step=step;const ht=Number(s.fixedHeight);if(s.fixedHeight!==null&&s.fixedHeight!==''&&Number.isFinite(ht)&&ht>=80&&ht<=250)d.fixedHeight=ht;const age=Number(s.age);if(s.age!==null&&s.age!==undefined&&s.age!==''&&Number.isInteger(age)&&age>=0&&age<=120)d.age=age;if(s.sex==='male'||s.sex==='female')d.sex=s.sex;if(s.theme==='dark')d.theme='dark';if(K.includes(s.homeTab))d.homeTab=s.homeTab;if(d.homeTab==='weight'&&!d.weight||d.homeTab==='bp'&&!d.bp)d.homeTab='glucose';return d}
+function normRecords(input){if(!Array.isArray(input)||input.length>200000)throw Error('기록 파일 형식이 올바르지 않습니다.');const seen=new Set(),days=new Set();return input.map(r=>{if(!r||!validTime(r.time)||typeof r.id!=='string'||!r.id||seen.has(r.id)||r.id.length>150||!K.includes(r.type))throw Error('기록이 손상되어 있습니다.');seen.add(r.id);const base={id:r.id,type:r.type,time:r.time,note:String(r.note??'').slice(0,500)};if(r.type==='glucose'){const glucose=num(r.glucose,1,1000),dose=num(r.dose,0,1000),fasting=!!r.fasting;if(glucose===null&&dose===null||fasting&&glucose===null)throw Error('혈당 기록이 올바르지 않습니다.');if(glucose!==null&&!Number.isInteger(glucose))throw Error('혈당은 정수여야 합니다.');if(fasting){const day=dayOf(r.time);if(days.has(day))throw Error('같은 날짜의 공복 기록이 중복되어 있습니다.');days.add(day)}return {...base,glucose,dose,fasting}}if(r.type==='weight'){const weight=num(r.weight,1,400,false),height=num(r.height,80,250,false);return {...base,weight,height,bmi:round(weight/(height/100)**2,1),bmiClass:String(r.bmiClass??''),ageAtRecord:Number.isInteger(r.ageAtRecord)&&r.ageAtRecord>=0&&r.ageAtRecord<=120?r.ageAtRecord:null,sexAtRecord:r.sexAtRecord==='male'||r.sexAtRecord==='female'?r.sexAtRecord:''}}const sys=num(r.sys,40,300,false),dia=num(r.dia,20,200,false),pulse=num(r.pulse,20,250);return {...base,sys,dia,pulse}})}
+function migrateV2(src){const db=blank();db.settings={...db.settings,insulin:src.settings?.enabled!==false,low:src.settings?.low??80,high:src.settings?.high??130,step:src.settings?.step??2};db.settings=normSettings(db.settings);db.records=normRecords(src.records.map(r=>({...r,type:'glucose'})));return db}
+function migrateV1(old){if(!old||!Array.isArray(old.glucose)||!Array.isArray(old.insulin))throw Error('이전 백업 형식이 아닙니다.');const data=blank(),fastings=new Map();for(const x of old.glucose)if(x.context==='아침 공복'&&validTime(x.time))fastings.set(dayOf(x.time),x.id);for(const x of old.glucose){if(!validTime(x.time))continue;const n=Number(x.value);if(!Number.isInteger(n)||n<1||n>1000)continue;data.records.push({id:id(),type:'glucose',time:x.time,glucose:n,dose:null,fasting:x.context==='아침 공복'&&fastings.get(dayOf(x.time))===x.id,note:[x.context&&x.context!=='아침 공복'&&x.context!=='기타'?x.context:'',x.memo||''].filter(Boolean).join(' · ').slice(0,500)})}for(const x of old.insulin){if(!validTime(x.time))continue;const dose=x.status==='missed'?0:Number(x.dose);if(!Number.isFinite(dose)||dose<0||dose>1000)continue;const match=data.records.find(r=>dayOf(r.time)===dayOf(x.time)&&r.fasting&&r.dose===null)||data.records.find(r=>dayOf(r.time)===dayOf(x.time)&&r.dose===null);if(match)match.dose=dose;else data.records.push({id:id(),type:'glucose',time:x.time,glucose:null,dose,fasting:false,note:String(x.memo||'').slice(0,500)})}data.records=normRecords(data.records);return data}
+let db=blank(),view='home',category='glucose',selectedDay=localDate(),editId=null,historyFilter='all',trendCat='glucose',period=30,unit=1,manualDate=false,appliedTime='',timePanelOpen=false,fasting=false,doseTouched=false,autoDose=false,storageOK=true,toastTimer;
+function applyTheme(){const dark=db.settings.theme==='dark';document.documentElement.dataset.theme=dark?'dark':'light';document.querySelector('meta[name="color-scheme"]').setAttribute('content',dark?'dark':'light');document.querySelector('meta[name="theme-color"]').setAttribute('content',dark?'#171c22':'#f4f6f7')}
+function load(){try{localStorage.setItem('_tracker_test','ok');localStorage.removeItem('_tracker_test');let raw=localStorage.getItem(KEY);if(raw){const parsed=JSON.parse(raw);if(parsed.version!==3)throw Error('버전이 맞지 않습니다.');db={version:3,settings:normSettings(parsed.settings),records:normRecords(parsed.records)};return}raw=localStorage.getItem(OLD2);if(raw){db=migrateV2(JSON.parse(raw));persist();return}raw=localStorage.getItem(OLD1);if(raw){db=migrateV1(JSON.parse(raw));persist();return}}catch(e){storageOK=false;console.warn('데이터 로드:',e)}}
+function persist(){try{localStorage.setItem(KEY,JSON.stringify(db));storageOK=true;status();return true}catch(e){storageOK=false;status();return false}}
+function status(){const x=$('storageStatus');if(x){x.textContent=storageOK?'현재 브라우저에 자동 저장됩니다. 백업은 정기적으로 해 주세요.':'이 브라우저에 자동 저장할 수 없습니다. 백업 파일을 이용해 주세요.';x.style.color=storageOK?'':'var(--danger)'}}
+function toast(msg,err=false){clearTimeout(toastTimer);const t=$('toast');t.textContent=msg;t.className='toast'+(err?' error':'');toastTimer=setTimeout(()=>t.classList.add('hidden'),err?3000:1650)}
+function update(mutator){const before=JSON.stringify(db);mutator();if(!persist()){db=JSON.parse(before);toast('저장에 실패했습니다. 브라우저 저장 공간을 확인하세요.',true);return false}return true}
+function saveRecord(record){const existing=db.records.find(x=>x.type==='glucose'&&x.fasting&&dayOf(x.time)===dayOf(record.time)&&x.id!==record.id);if(record.type==='glucose'&&record.fasting&&existing&&!confirm('이 날짜에 공복 기록이 있습니다. 기존 공복 표시를 해제할까요?'))return false;const ok=update(()=>{if(existing&&record.type==='glucose'&&record.fasting)existing.fasting=false;const i=db.records.findIndex(x=>x.id===record.id);if(i>=0)db.records[i]=record;else db.records.push(record)});if(ok){editId=null;refreshLists();toast('저장 완료')}return ok}
+function sorted(records){const f=db.settings.order==='asc'?1:-1;return [...records].sort((a,b)=>f*(a.time.localeCompare(b.time)||a.id.localeCompare(b.id)))}
+function weekDay(day){return ['일','월','화','수','목','금','토'][new Date(day+'T12:00').getDay()]}
+function dateLabel(day){return `${Number(day.slice(5,7))}월 ${Number(day.slice(8))}일 (${weekDay(day)})`}
+function dateHeading(day){return `${day.slice(0,4)}년 ${Number(day.slice(5,7))}월 ${Number(day.slice(8))}일 (${weekDay(day)})`}
+function setUnit(n){unit=n;document.querySelectorAll('[data-unit]').forEach(b=>b.classList.toggle('selected',Number(b.dataset.unit)===n));$('unitLabel').textContent=String(n);$('unitMenu').classList.add('hidden');$('unitToggle').setAttribute('aria-expanded','false')}
+function resetForm(){for(const input of $('entryForm').querySelectorAll('input'))if(!['entryDate','heightLock'].includes(input.id))input.value='';manualDate=false;appliedTime='';timePanelOpen=false;fasting=false;doseTouched=false;autoDose=false;$('dateBox').classList.add('hidden');$('dateToggle').textContent='시간 변경 ▾';$('dateToggle').title='';$('fastingBtn').setAttribute('aria-pressed','false');$('fastIcon').textContent='○';$('suggestLine').classList.add('hidden');$('memoMenu').classList.add('hidden');$('memoPicker').setAttribute('aria-expanded','false');$('editorName').textContent=typeNames[category]+' 입력';$('entrySave').textContent='기록 저장';applyHeight();updateBMI();setUnit(1)}
+function showDatePanel(open){timePanelOpen=open;$('dateBox').classList.toggle('hidden',!open);if(open){$('entryDate').value=manualDate?appliedTime:localTime();$('dateToggle').textContent='시간 접기 ▴'}else{$('dateToggle').textContent=manualDate?'시간 설정됨 ✓':'시간 변경 ▾';$('dateToggle').title=manualDate?'적용된 날짜·시간: '+appliedTime.replace('T',' '):''}}
+function applyDateValue(){const value=$('entryDate').value;if(!validTime(value)){toast('날짜와 시간을 확인해 주세요.',true);return}appliedTime=value;manualDate=true;showDatePanel(false);predict();toast('시간 적용 완료')}
+function applyHeight(){const h=db.settings.fixedHeight,el=$('entryHeight');el.readOnly=h!==null;if(h!==null)el.value=String(h);$('heightLock').checked=h!==null;el.parentElement.querySelectorAll('button').forEach(b=>b.disabled=h!==null)}
+function setTab(tab){if(!K.includes(tab))return;if(tab==='weight'&&!db.settings.weight||tab==='bp'&&!db.settings.bp)return;category=tab;$('app').dataset.category=tab;document.querySelectorAll('[data-tab]').forEach(b=>b.classList.toggle('active',b.dataset.tab===tab));document.querySelectorAll('.panel').forEach(p=>p.classList.toggle('active',p.id===tab+'Panel'));$('editorName').textContent=typeNames[tab]+' 입력';$('fastingBtn').classList.toggle('hidden',tab!=='glucose');$('insulinField').classList.toggle('hidden',!db.settings.insulin);$('glucoseGrid').classList.toggle('single',!db.settings.insulin);$('unitDecimal').classList.toggle('hidden',tab!=='weight');$('unitMenu').classList.add('hidden');$('unitToggle').setAttribute('aria-expanded','false');resetForm();renderRecent()}
+function updateTabs(){document.querySelector('[data-tab="weight"]').classList.toggle('hidden',!db.settings.weight);document.querySelector('[data-tab="bp"]').classList.toggle('hidden',!db.settings.bp);if(category==='weight'&&!db.settings.weight||category==='bp'&&!db.settings.bp)setTab('glucose');else setTab(category);document.querySelector('[data-trend="weight"]').classList.toggle('hidden',!db.settings.weight);document.querySelector('[data-trend="bp"]').classList.toggle('hidden',!db.settings.bp)}
+function go(target){view=target;for(const k of ['home','history','trends','settings'])$(k).classList.toggle('active',k===target);$('gear').classList.toggle('hidden',target==='settings');if(target==='home')renderRecent();if(target==='history')renderHistory();if(target==='trends')renderTrends();if(target==='settings')fillSettings()}
+function parseInput(id,min,max,integer=false){const s=$(id).value.trim();if(!s)return null;const n=Number(s);if(!Number.isFinite(n)||n<min||n>max||(integer&&!Number.isInteger(n)))throw Error('입력한 숫자를 확인해 주세요.');return round(n)}
+function BMI(h,w){return round(w/(h/100)**2,1)}
+function bmiClass(value){return value<18.5?'저체중':value<23?'정상':value<25?'과체중':value<30?'1단계 비만':value<35?'2단계 비만':'3단계 비만'}
+// 2017 Korean National Growth Charts, 5th/85th/95th percentile for each integer age 2-18.
+// Official Korean growth-table figures rounded to 0.1 BMI unit. Age is in full years.
+const pediBMI={male:[
+[2,14.2,17.4,18.3],[3,14.1,17.0,17.6],[4,14.0,17.2,17.9],[5,14.0,17.4,18.3],
+[6,13.9,17.6,18.8],[7,14.0,18.3,19.6],[8,14.2,19.2,20.7],[9,14.4,20.2,22.0],
+[10,14.7,21.2,23.1],[11,15.1,22.2,24.2],[12,15.5,23.0,25.1],[13,16.0,23.6,25.7],
+[14,16.5,23.9,26.0],[15,17.0,24.2,26.2],[16,17.5,24.5,26.4],[17,17.9,24.8,26.6],[18,18.3,25.1,26.9]],
+female:[
+[2,13.7,17.2,18.1],[3,13.9,16.8,17.4],[4,13.8,17.0,17.8],[5,13.7,17.2,18.2],
+[6,13.7,17.5,18.7],[7,13.7,18.1,19.5],[8,13.8,18.8,20.4],[9,14.1,19.7,21.5],
+[10,14.4,20.6,22.4],[11,14.8,21.4,23.3],[12,15.3,22.1,24.1],[13,15.9,22.8,24.8],
+[14,16.4,23.3,25.2],[15,16.9,23.6,25.4],[16,17.3,23.8,25.5],[17,17.5,23.8,25.5],[18,17.6,23.7,25.5]]};
+function growthThresholds(age,sex){const row=pediBMI[sex]?.find(r=>r[0]===age);return row?row.slice(1):null}
+function bmiContext(r=null){return {age:r?.ageAtRecord??db.settings.age,sex:r?.sexAtRecord||db.settings.sex}}
+function bmiAssessment(value,r=null){
+ const {age,sex}=bmiContext(r);
+ if(!Number.isFinite(value))return {label:'BMI 확인 필요',tone:'neutral',detail:'BMI는 체중(kg)을 키(m)의 제곱으로 나눈 값입니다. 키·체중 입력값을 확인해 주세요.'};
+ if(age===null||age===undefined)return {label:'연령 미설정',tone:'neutral',detail:'BMI는 체중(kg) ÷ 키(m)²입니다. 성인과 어린이의 판정 기준이 다르므로 설정에서 만 나이를 입력해야 체중 상태를 분류할 수 있습니다.'};
+ if(age<2)return {label:'성장 평가 별도',tone:'info',detail:'만 2세 미만 영유아는 성인 BMI 구간이나 소아청소년 BMI 백분위만으로 상태를 판정하지 않습니다. 영유아 성장도표의 키·몸무게 등을 함께 확인해야 합니다.'};
+ if(age>=19){
+  const label=bmiClass(value),tone=label==='정상'?'ok':label==='저체중'?'info':label==='과체중'?'caution':'danger';
+  const descriptions={
+   '저체중':'체중이 키에 비해 낮게 분류되는 상태입니다. 기준: BMI 18.5 미만.',
+   '정상':'성인 BMI 기준 정상 체중 범위입니다. 기준: BMI 18.5 이상~23 미만.',
+   '과체중':'정상보다 체중이 높은 상태로 분류됩니다. 기준: BMI 23 이상~25 미만.',
+   '1단계 비만':'체지방 관련 건강위험이 높아질 수 있는 첫 비만 단계입니다. 기준: BMI 25 이상~30 미만.',
+   '2단계 비만':'비만 정도가 더 높은 단계입니다. 기준: BMI 30 이상~35 미만.',
+   '3단계 비만':'고도 비만에 해당하는 높은 BMI 단계입니다. 기준: BMI 35 이상.'
+  };
+  return {label,tone,detail:`만 ${age}세 성인 · ${descriptions[label]} 국내 성인 분류이며 BMI만으로 체지방량이나 질환을 확진하지 않습니다.`};
+ }
+ if(!sex)return {label:'성별 미설정',tone:'neutral',detail:'만 2~18세의 BMI는 또래의 성별·연령별 성장도표와 비교합니다. 성별을 설정해야 백분위 구간을 참고할 수 있습니다.'};
+ const limits=growthThresholds(age,sex);if(!limits)return {label:'성장도표 확인 필요',tone:'neutral',detail:'설정한 나이에 대한 BMI 백분위 기준을 불러올 수 없습니다. 의료기관에서 성장도표를 확인해 주세요.'};
+ const [p5,p85,p95]=limits,label=value<p5?'저체중':value<p85?'정상':value<p95?'과체중':'비만',tone=label==='정상'?'ok':label==='저체중'?'info':label==='과체중'?'caution':'danger';
+ const intro={저체중:'또래의 체중 상태 분포에서 낮은 구간입니다.',정상:'또래의 BMI 백분위에서 일반적인 범위입니다.',과체중:'또래에 비해 BMI가 높은 구간입니다.',비만:'또래에 비해 BMI가 매우 높은 구간입니다.'};
+ const interval=label==='저체중'?`5백분위수(약 ${round(p5,1)}) 미만`:label==='정상'?`5백분위수(약 ${round(p5,1)}) 이상~85백분위수(약 ${round(p85,1)}) 미만`:label==='과체중'?`85백분위수(약 ${round(p85,1)}) 이상~95백분위수(약 ${round(p95,1)}) 미만`:`95백분위수(약 ${round(p95,1)}) 이상`;
+ return {label,tone,detail:`만 ${age}세 ${sex==='male'?'남아':'여아'} · ${intro[label]} 기준: 연령·성별 BMI ${interval}. 2017 국내 소아청소년 성장도표를 만 나이별 참고값으로 단순화한 수치이며, 정확한 판정에는 생후 개월 수 등을 반영한 공식 성장도표가 필요합니다.`};
+}
+function updateBMI(){const w=Number($('entryWeight').value),h=Number($('entryHeight').value);const ok=Number.isFinite(w)&&w>0&&Number.isFinite(h)&&h>0;const bmi=ok?BMI(h,w):null;$('bmiLine').textContent=ok?`BMI ${bmi} · ${bmiAssessment(bmi).label}`:''}
+function insulinPlan(){if(!db.settings.insulin||!fasting||!$('entryGlucose').value)return null;const gl=Number($('entryGlucose').value);if(!Number.isInteger(gl)||gl<1||gl>1000)return null;const day=manualDate?dayOf(appliedTime):localDate();const yesterday=shiftDay(day,-1),prev=db.records.find(r=>r.type==='glucose'&&r.fasting&&dayOf(r.time)===yesterday&&r.dose!==null);if(!prev)return null;const s=db.settings,change=gl<=s.low?-s.step:gl>=s.high?s.step:0;return {prev:prev.dose,change,value:Math.max(0,round(prev.dose+change))}}
+function predict(){const box=$('suggestLine');const plan=insulinPlan();if(plan&&!doseTouched){$('entryDose').value=plan.value;autoDose=true}else if(!plan&&!doseTouched&&autoDose){$('entryDose').value='';autoDose=false}box.classList.toggle('hidden',!plan||!autoDose);if(plan&&autoDose)box.textContent=`설정 기준 계산값 ${plan.value}U · 어제 ${plan.prev}U ${plan.change>=0?'+':''}${plan.change}U (실제 투여량 확인)`}
+function changeBump(target,dir){const input=$(target),min=Number(input.min),max=Number(input.max),isWeight=target==='entryWeight'||target==='entryHeight',amount=unit,old=input.value.trim()===''?0:Number(input.value);let next=round(old+amount*dir,2);if(next<min)next=min;if(next>max)next=max;input.value=String(next);input.dispatchEvent(new Event('input',{bubbles:true}));if(target==='entryDose'){doseTouched=true;autoDose=false;$('suggestLine').classList.add('hidden')}}
+function newRecord(){const time=manualDate?appliedTime:localTime();if(!validTime(time))throw Error('날짜와 시간을 확인해 주세요.');const note=$('entryNote').value.trim().slice(0,500);if(category==='glucose'){const glucose=parseInput('entryGlucose',1,1000,true),dose=db.settings.insulin?parseInput('entryDose',0,1000):null;if(glucose===null&&dose===null)throw Error('혈당이나 인슐린을 입력해 주세요.');if(fasting&&glucose===null)throw Error('공복 기록에는 혈당이 필요합니다.');if(autoDose&&dose!==null&&!doseTouched&&!confirm(`입력된 인슐린 ${dose}U는 설정 기준 계산값입니다. 실제 투여한 양이 맞나요?`))return null;return {id:id(),type:'glucose',time,note,glucose,dose,fasting}}if(category==='weight'){const weight=parseInput('entryWeight',1,400),height=db.settings.fixedHeight??parseInput('entryHeight',80,250);if(weight===null||height===null)throw Error('체중과 키를 모두 입력해 주세요.');return {id:id(),type:'weight',time,note,weight,height,bmi:BMI(height,weight),bmiClass:bmiAssessment(BMI(height,weight)).label,ageAtRecord:db.settings.age,sexAtRecord:db.settings.sex}}const sys=parseInput('entrySys',40,300,true),dia=parseInput('entryDia',20,200,true),pulse=parseInput('entryPulse',20,250,true);if(sys===null||dia===null)throw Error('수축기와 이완기를 입력해 주세요.');if(sys<=dia)throw Error('수축기는 이완기보다 커야 합니다.');return {id:id(),type:'bp',time,note,sys,dia,pulse}}
+function tag(label,tone='neutral',detail='',source=''){
+ // 각 태그 설명을 명시적으로 전달한다. 표시명만 반복하는 기본 문구는 사용하지 않는다.
+ const desc=detail||'이 상태의 기준을 확인하려면 설정의 상태 태그 기준을 참고해 주세요.';
+ return `<button type="button" class="status-chip ${tone} ${source}" data-tip="${esc(desc)}" aria-label="${esc(label)} 기준 설명 보기" aria-expanded="false">${esc(label)}</button>`;
+}
+function glucoseTags(r){
+ if(r.glucose===null)return '';
+ const g=r.glucose,s=db.settings;
+ let t=r.fasting?tag('공복','chosen','아침 식사 전 또는 8시간 이상 열량 섭취가 없는 상태에서 측정한 혈당을 사용자가 공복 기록으로 지정했습니다. 공복 여부는 앱이 자동 판정하지 않습니다.','user-tag'):'';
+ if(g<54)return t+tag('저혈당 주의','danger','혈당 54 mg/dL 미만입니다. 중대한 저혈당에 해당하는 수치로 신속한 대처가 필요합니다. 의식 저하·삼키기 어려움 등이 있으면 응급 도움을 요청하세요.');
+ if(g<70)return t+tag('저혈당','danger','혈당 54 이상~70 mg/dL 미만입니다. 저혈당은 혈당이 70 mg/dL 미만일 때를 말하며, 저혈당 대처 후 다시 측정해야 합니다.');
+ if(r.fasting){
+  if(g<=s.low)t+=tag('설정 하한 이하','caution',`공복혈당이 설정한 하한 ${s.low} mg/dL 이하입니다. 현재 적용 기준: ${s.low} 이하 감량 검토, ${s.high} 이상 증량 검토. 개인 설정값이지 의학적 정상 범위나 처방은 아닙니다.`);
+  else if(g>=s.high)t+=tag('설정 상한 이상','caution',`공복혈당이 설정한 상한 ${s.high} mg/dL 이상입니다. 현재 적용 기준: ${s.low} 이하 감량 검토, ${s.high} 이상 증량 검토. 개인 설정값이지 의학적 정상 범위나 처방은 아닙니다.`);
+  else t+=tag('설정 범위 내','ok',`공복혈당이 설정한 ${s.low} 초과~${s.high} 미만 mg/dL 구간입니다. 현재 설정에서만 범위 내라는 뜻이며, 개인별 치료 목표와는 다를 수 있습니다.`);
+ }
+ if(g>=250)t+=tag('매우 높음','danger','혈당 250 mg/dL 이상으로 매우 높은 수치입니다. 특히 몸이 아프거나 증상이 있으면 케톤 확인 등 의료진의 개별 지침을 따르세요. 식후·공복에 따라 해석이 달라집니다.');
+ else if(g>=180&&!r.fasting)t+=tag('높음','caution','혈당 180 이상~250 mg/dL 미만으로 높은 측정값입니다. 식후 1~2시간 등 측정 시점과 개인별 혈당 목표를 고려해야 하며, 이 기준만으로 진단하지 않습니다.');
+ return t;
+}
+function bmiTags(r){const result=bmiAssessment(r.bmi,r);return tag(result.label,result.tone,result.detail)}
+function bpTags(r){
+ const age=db.settings.age,s=r.sys,d=r.dia;
+ if(age!==null&&age<19)return tag('소아 혈압 별도 기준','info','어린이의 혈압은 성인 수치로 정상·고혈압을 분류하지 않습니다. 만 13세 미만은 특히 나이·성별·키에 따른 백분위 평가가 필요하므로 전문 진료 기준을 확인하세요.');
+ if(s>=180||d>=120)return tag('매우 높은 혈압','danger','혈압이 매우 높은 상태입니다. 기준: 수축기 180 mmHg 이상 또는 이완기 120 mmHg 이상. 잠시 안정 후 재측정하고 즉시 의료진에게 연락하세요. 흉통, 호흡곤란, 마비·언어 이상 등이 있으면 119에 연락하세요.');
+ if(s>=160||d>=100)return tag('2기 고혈압','danger','고혈압 2기 범위입니다. 기준: 수축기 160 mmHg 이상 또는 이완기 100 mmHg 이상(180/120 이상은 별도 경고). 여러 차례 측정한 값과 진료 평가가 필요합니다.');
+ if(s>=140||d>=90)return tag('1기 고혈압','danger','고혈압 1기 범위입니다. 기준: 수축기 140~159 mmHg 또는 이완기 90~99 mmHg. 두 값이 다르면 더 높은 단계로 분류합니다. 반복 측정 및 의료진의 확인이 필요합니다.');
+ if(s<90||d<60)return tag('저혈압 범위','info','저혈압은 혈압이 지나치게 낮아 어지럼·실신 등을 일으킬 수 있는 상태입니다. 참고 기준: 수축기 90 mmHg 미만 또는 이완기 60 mmHg 미만. 증상과 평소 수치가 중요합니다.');
+ if(s>=130||d>=80)return tag('고혈압 전단계','caution','고혈압 진단 수치보다는 낮지만 높은 편인 혈압입니다. 기준: 수축기 130~139 mmHg 또는 이완기 80~89 mmHg. 혈압은 더 높은 쪽 기준으로 분류합니다.');
+ if(s>=120)return tag('주의 혈압','caution','정상보다 수축기 혈압이 약간 높은 범위입니다. 기준: 수축기 120~129 mmHg이면서 이완기 80 mmHg 미만. 측정 습관과 생활습관을 함께 살펴보세요.');
+ return tag('정상 혈압','ok','성인의 일반적인 정상 혈압 범위입니다. 기준: 수축기 120 mmHg 미만이면서 이완기 80 mmHg 미만. 일시적 측정값만으로 심혈관 건강을 단정할 수는 없습니다.');
+}
+function pulseTags(r){
+ if(r.pulse===null)return '';
+ if(db.settings.age!==null&&db.settings.age<19)return tag('소아 심박 별도 기준','info','소아·청소년의 정상 안정 시 심박수는 나이에 따라 달라집니다. 성인의 60~100회/분 기준을 그대로 적용할 수 없으며 아이의 나이와 상태에 맞춰 해석해야 합니다.');
+ if(r.pulse<60)return tag('서맥 범위','info','서맥은 심장이 평소보다 느리게 뛰는 상태입니다. 성인 안정 시 기준: 분당 60회 미만. 수면 중이거나 운동을 많이 하는 사람은 정상일 수도 있지만, 어지럼·실신·숨참이 있으면 진료가 필요합니다.');
+ if(r.pulse>100)return tag('빈맥 범위','caution','빈맥은 심장이 평소보다 빠르게 뛰는 상태입니다. 성인 안정 시 기준: 분당 100회 초과. 운동·발열·불안 때문에 일시적으로 빨라질 수 있지만 안정 시 지속되거나 증상이 있으면 진료를 받으세요.');
+ return tag('일반 범위','ok','성인 안정 시 심장이 분당 60~100회 뛰는 일반적인 범위입니다. 운동 직후에는 더 높을 수 있고 약물·건강 상태에 따라 개인차가 있습니다.');
+}
+function metricHTML(label,val,unit,badges='',blank=false){return `<div class="metric"><div class="metric-label">${label}</div><div class="metric-val ${blank?'blank':''}">${val}<small>${unit}</small></div>${badges?`<div class="metric-tags">${badges}</div>`:''}</div>`}
+function formatClock(time){const h=Number(time.slice(11,13)),m=time.slice(14,16);return `${h<12?'오전':'오후'} ${h%12||12}시 ${m}분`}
+function rowHTML(r,showDate=false){const name=r.type;let metrics='',badges='';if(name==='glucose'){badges=glucoseTags(r);const m1=metricHTML('혈당',r.glucose??'—','mg/dL','',r.glucose===null);const m2=db.settings.insulin||r.dose!==null?metricHTML('인슐린',r.dose??'—','U','',r.dose===null):'';metrics=`<div class="metrics ${m2?'':'single'}">${m1}${m2}</div>`}else if(name==='weight'){badges=bmiTags(r);metrics=`<div class="metrics metrics-weight">${metricHTML('키',r.height,'cm')}${metricHTML('체중',r.weight,'kg')}${metricHTML('BMI',r.bmi,'')}</div>`}else{badges=bpTags(r)+pulseTags(r);metrics=`<div class="metrics">${metricHTML('혈압',`${r.sys}/${r.dia}`,'mmHg')}${metricHTML('심박수',r.pulse??'—','회/분','',r.pulse===null)}</div>`}const kind=showDate?`<span class="kind-pill ${name}">${typeNames[name]}</span>`:'';return `<article class="listitem type-${name} ${editId===r.id?'editing-record':''}" data-id="${esc(r.id)}"><div class="record-head"><time class="record-time" datetime="${esc(r.time)}" aria-label="기록 시간 ${esc(formatClock(r.time))}">${esc(formatClock(r.time))}</time><div class="record-tags">${kind}${badges}</div></div>${metrics}${r.note?`<div class="note">${esc(r.note)}</div>`:''}<div class="record-foot"><div class="record-actions"><button class="mini-action delete-action" type="button" data-delete="${esc(r.id)}" aria-label="${esc(formatClock(r.time))} 기록 삭제">삭제</button><button class="mini-action copy-action" type="button" data-copy="${esc(r.id)}" aria-label="${esc(formatClock(r.time))} 기록 불러오기">불러오기</button><button class="mini-action edit-action" type="button" data-edit="${esc(r.id)}">${editId===r.id?'닫기':'수정'}</button></div></div>${editId===r.id?editHTML(r):''}</article>`}
+function ef(k,label,value){return `<div class="edit-field"><label>${label}</label><input data-e="${k}" type="number" inputmode="decimal" step="any" value="${value??''}"></div>`}
+function editHTML(r){let fields='';if(r.type==='glucose'){fields=ef('glucose','혈당 (mg/dL)',r.glucose)+(db.settings.insulin?ef('dose','인슐린 (U)',r.dose):'')}else if(r.type==='weight')fields=ef('height','키 (cm)',r.height)+ef('weight','체중 (kg)',r.weight);else fields=ef('sys','수축기',r.sys)+ef('dia','이완기',r.dia)+ef('pulse','심박수',r.pulse);return `<div class="edit-box" data-editbox="${esc(r.id)}"><div class="edit-fieldgrid ${r.type==='bp'?'triple':''}">${fields}</div>${r.type==='glucose'?`<label class="edit-fast"><input type="checkbox" data-e="fasting" ${r.fasting?'checked':''}>공복 혈당</label>`:''}<details class="edit-extra"><summary>메모 · 날짜/시간 변경</summary><div class="edit-field"><label>메모</label><input type="text" data-e="note" value="${esc(r.note)}" maxlength="500"></div><div class="edit-field"><label>날짜 · 시간</label><input type="datetime-local" data-e="time" value="${esc(r.time)}"></div></details><div class="edit-actions"><button class="edit-save" type="button" data-save="${esc(r.id)}">저장</button><button type="button" data-cancel="${esc(r.id)}">취소</button></div></div>`}
+function renderRecent(){const day=selectedDay;$('currentDate').innerHTML=`${esc(dateLabel(day))}<small>${day===localDate()?'오늘':'누르면 오늘로 이동'}</small>`;const arr=sorted(db.records.filter(r=>r.type===category&&dayOf(r.time)===day));$('countLabel').textContent=`기록 ${arr.length}건`;const list=$('recentList');list.innerHTML=arr.map(r=>rowHTML(r)).join('')||`<div class="empty">${esc(dateLabel(day))} 기록이 없습니다.</div>`}
+function renderHistory(){const list=$('historyList'),scroll=list.scrollTop;let last='',html='';for(const r of sorted(db.records.filter(r=>historyFilter==='all'||r.type===historyFilter))){const day=dayOf(r.time);if(day!==last){last=day;html+=`<div class="dateheading">${esc(dateHeading(day))}</div>`}html+=rowHTML(r)}list.innerHTML=html||'<div class="empty">저장된 기록이 없습니다.</div>';list.scrollTop=scroll;document.querySelectorAll('[data-filter]').forEach(b=>b.classList.toggle('active',b.dataset.filter===historyFilter))}
+function refreshLists(){if(view==='home')renderRecent();if(view==='history')renderHistory();if(view==='trends')renderTrends()}
+function activeBox(id){return [...document.querySelectorAll('[data-editbox]')].find(e=>e.dataset.editbox===id&&e.closest('.screen').classList.contains('active'))}
+function saveEdit(recordId){const box=activeBox(recordId),old=db.records.find(r=>r.id===recordId);if(!box||!old)return;const val=k=>box.querySelector(`[data-e="${k}"]`),n=(k,min,max,integer=false)=>{const x=val(k);if(!x||x.value.trim()==='')return null;const a=Number(x.value);if(!Number.isFinite(a)||a<min||a>max||(integer&&!Number.isInteger(a)))throw Error('숫자를 확인해 주세요.');return round(a)};try{const time=val('time').value,note=val('note').value.trim().slice(0,500);if(!validTime(time))throw Error('날짜·시간을 확인해 주세요.');let updated;if(old.type==='glucose'){const glucose=n('glucose',1,1000,true),dose=db.settings.insulin?n('dose',0,1000):old.dose,fast=val('fasting').checked;if(glucose===null&&dose===null||fast&&glucose===null)throw Error('혈당 또는 인슐린을 입력해 주세요.');updated={...old,time,note,glucose,dose,fasting:fast}}else if(old.type==='weight'){const weight=n('weight',1,400),height=n('height',80,250);if(weight===null||height===null)throw Error('체중과 키를 입력해 주세요.');updated={...old,time,note,weight,height,bmi:BMI(height,weight),bmiClass:bmiAssessment(BMI(height,weight),old).label}}else{const sys=n('sys',40,300,true),dia=n('dia',20,200,true),pulse=n('pulse',20,250,true);if(sys===null||dia===null||sys<=dia)throw Error('수축기·이완기를 확인해 주세요.');updated={...old,time,note,sys,dia,pulse}}if(saveRecord(updated)){if(view==='home'){selectedDay=dayOf(updated.time);renderRecent()}else renderHistory()}}catch(e){toast(e.message,true)}}
+function removeRecord(recordId){if(!confirm('선택한 기록을 삭제하시겠습니까?'))return;const ok=update(()=>{db.records=db.records.filter(r=>r.id!==recordId)});if(ok){editId=null;refreshLists();toast('삭제 완료')}}
+function copyRecord(recordId){const r=db.records.find(x=>x.id===recordId);if(!r)return;if((r.type==='weight'&&!db.settings.weight)||(r.type==='bp'&&!db.settings.bp)){toast('설정에서 해당 기록 기능을 먼저 켜 주세요.',true);return}editId=null;setTab(r.type);go('home');selectedDay=localDate();if(r.type==='glucose'){$('entryGlucose').value=r.glucose??'';$('entryDose').value=r.dose??'';fasting=!!r.fasting;$('fastingBtn').setAttribute('aria-pressed',String(fasting));$('fastIcon').textContent=fasting?'✓':'○';doseTouched=true;autoDose=false;$('suggestLine').classList.add('hidden')}else if(r.type==='weight'){$('entryHeight').value=db.settings.fixedHeight??r.height;$('entryWeight').value=r.weight;updateBMI()}else{$('entrySys').value=r.sys;$('entryDia').value=r.dia;$('entryPulse').value=r.pulse??''}$('entryNote').value=r.note;manualDate=false;appliedTime='';showDatePanel(false);$('editorName').textContent=typeNames[r.type]+' · 불러온 값';$('entrySave').textContent='새 기록으로 저장';renderRecent();$('home').scrollTop=0;toast('입력칸에 불러왔습니다')}
+let activeTag=null;
+function closeTagTip(){if(activeTag)activeTag.setAttribute('aria-expanded','false');activeTag=null;$('tagTip').classList.add('hidden')}
+function openTagTip(el){if(activeTag===el){closeTagTip();return}closeTagTip();activeTag=el;el.setAttribute('aria-expanded','true');$('tagTipTitle').textContent=el.textContent.trim();$('tagTipBody').textContent=el.dataset.tip||'';const pop=$('tagTip');pop.classList.remove('hidden');pop.style.left='12px';pop.style.top='12px';const b=el.getBoundingClientRect(),p=pop.getBoundingClientRect(),w=window.innerWidth,h=window.innerHeight;pop.style.left=Math.max(12,Math.min(w-p.width-12,b.left+b.width/2-p.width/2))+'px';const down=b.bottom+8,up=b.top-p.height-8;pop.style.top=(down+p.height<h-12||up<12?Math.max(12,Math.min(down,h-p.height-12)):up)+'px'}
+function onClick(ev){const el=ev.target.closest('button');if(el?.classList.contains('status-chip')){openTagTip(el);return}if(el?.id==='tagTipClose'){closeTagTip();return}if(!ev.target.closest('#tagTip'))closeTagTip();if(!el)return;if(el.dataset.tab){setTab(el.dataset.tab);return}if(el.dataset.unit){setUnit(Number(el.dataset.unit));return}if(el.dataset.bump){changeBump(el.dataset.bump,Number(el.dataset.direction));return}if(el.dataset.memo){$('entryNote').value=el.dataset.memo==='기타'?'':el.dataset.memo;$('memoMenu').classList.add('hidden');$('memoPicker').setAttribute('aria-expanded','false');return}if(el.dataset.copy){copyRecord(el.dataset.copy);return}if(el.dataset.edit){editId=editId===el.dataset.edit?null:el.dataset.edit;refreshLists();return}if(el.dataset.save){saveEdit(el.dataset.save);return}if(el.dataset.cancel){editId=null;refreshLists();return}if(el.dataset.delete){removeRecord(el.dataset.delete);return}if(el.dataset.filter){historyFilter=el.dataset.filter;editId=null;renderHistory();return}if(el.dataset.trend){trendCat=el.dataset.trend;renderTrends();return}if(el.dataset.period){period=Number(el.dataset.period);renderTrends();return}if(el.hasAttribute('data-back')){editId=null;go('home')}}
+function fillSettings(){$('setDark').checked=db.settings.theme==='dark';$('setHomeTab').value=db.settings.homeTab;$('setHomeTab').querySelector('option[value=weight]').disabled=!db.settings.weight;$('setHomeTab').querySelector('option[value=bp]').disabled=!db.settings.bp;$('setAge').value=db.settings.age??'';$('setSex').value=db.settings.sex;$('setInsulin').checked=db.settings.insulin;$('setWeight').checked=db.settings.weight;$('setBP').checked=db.settings.bp;document.querySelector(`input[name="order"][value="${db.settings.order}"]`).checked=true;$('setLow').value=db.settings.low;$('setHigh').value=db.settings.high;$('setStep').value=db.settings.step;status()}
+function exportFile(content,mime,name){const blob=new Blob([content],{type:mime}),url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download=name;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),2500)}
+function csvCell(v){let s=String(v??'');if(/^\s*[=+@-]/.test(s))s="'"+s;return '"'+s.replace(/"/g,'""')+'"'}
+function exportCSV(){const headers=['날짜','시간','종류','혈당(mg/dL)','공복','인슐린(U)','키(cm)','체중(kg)','BMI','BMI 분류','측정 시 만 나이','성별','수축기(mmHg)','이완기(mmHg)','심박수(회/분)','메모'];const rows=[headers,...sorted(db.records).map(r=>[dayOf(r.time),r.time.slice(11,16),typeNames[r.type],r.glucose??'',r.fasting?'예':'',r.dose??'',r.height??'',r.weight??'',r.bmi??'',r.type==='weight'?bmiAssessment(r.bmi,r).label:'',r.ageAtRecord??'',r.sexAtRecord==='male'?'남성':r.sexAtRecord==='female'?'여성':'',r.sys??'',r.dia??'',r.pulse??'',r.note])];exportFile('\ufeff'+rows.map(row=>row.map(csvCell).join(',')).join('\r\n'),'text/csv;charset=utf-8','건강기록_'+localDate()+'.csv')}
+async function importBackup(file){if(file.size>20*1024*1024)throw Error('20MB보다 작은 파일만 가능합니다.');const src=JSON.parse(await file.text());let next;if(src.version===3&&Array.isArray(src.records))next={version:3,settings:normSettings(src.settings),records:normRecords(src.records)};else if(src.version===2&&Array.isArray(src.records))next=migrateV2(src);else next=migrateV1(src);if(!confirm(`현재 ${db.records.length}건을 백업 ${next.records.length}건으로 바꿀까요?`))return;const was=db;db=next;if(!persist()){db=was;throw Error('자동 저장 실패')}editId=null;fillSettings();updateTabs();toast('백업을 불러왔습니다.')}
+function pointsFor(cat,windowDays){const start=shiftDay(localDate(),-(windowDays-1));return db.records.filter(r=>r.type===cat&&dayOf(r.time)>=start&&dayOf(r.time)<=localDate()).sort((a,b)=>a.time.localeCompare(b.time))}
+function mean(nums){return nums.length?nums.reduce((a,b)=>a+b,0)/nums.length:null}
+function dayAggregates(records,fields){const map=new Map();for(const r of records){const d=dayOf(r.time);if(!map.has(d))map.set(d,{day:d});for(const field of fields){const v=r[field];if(v===null||v===undefined)continue;const key=field+'_values';if(!map.get(d)[key])map.get(d)[key]=[];map.get(d)[key].push(v)}}return [...map.values()].sort((a,b)=>a.day.localeCompare(b.day)).map(r=>{for(const field of fields)r[field]=mean(r[field+'_values']??[]);return r})}
+function stat(label,value,unit='',compact=false){return `<div class="stat ${compact?'compact':''}"><div class="stat-label">${label}</div><div class="stat-value">${value??'—'} <span class="stat-unit">${unit}</span></div></div>`}
+function chartSVG(points,fields,colors,suffix){const width=340,height=190,left=37,right=11,top=14,bottom=28;if(!points.length)return '<div class="empty">선택한 기간에 기록이 없습니다.</div>';const all=points.flatMap(p=>fields.map(f=>p[f])).filter(v=>v!==null&&Number.isFinite(v));if(!all.length)return '<div class="empty">그래프에 표시할 기록이 없습니다.</div>';let lo=Math.min(...all),hi=Math.max(...all),padding=Math.max((hi-lo)*.18,hi===lo?hi*.08:2);lo=Math.max(0,lo-padding);hi+=padding;const start=new Date(points[0].day+'T12:00').getTime(),end=new Date(points[points.length-1].day+'T12:00').getTime(),onlyOne=points.length===1,x=d=>onlyOne?left+(width-left-right)/2:left+(new Date(d+'T12:00').getTime()-start)/Math.max(end-start,86400000)*(width-left-right),y=n=>top+(hi-n)/(hi-lo)*(height-top-bottom);let svg=`<svg viewBox="0 0 ${width} ${height}" role="img" aria-label="${esc(suffix)} 날짜별 추세 그래프">`;for(let i=0;i<4;i++){let v=lo+(hi-lo)*i/3,Y=y(v);svg+=`<line x1="${left}" y1="${Y.toFixed(1)}" x2="${width-right}" y2="${Y.toFixed(1)}" stroke="#e9eef2"/><text x="${left-5}" y="${(Y+4).toFixed(1)}" font-size="10" fill="#7f8c98" text-anchor="end">${Math.round(v)}</text>`}for(let k=0;k<fields.length;k++){const f=fields[k],color=colors[k],valid=points.filter(p=>p[f]!==null);if(!valid.length)continue;const path=valid.map((p,i)=>`${i?'L':'M'}${x(p.day).toFixed(1)} ${y(p[f]).toFixed(1)}`).join(' ');svg+=`<path d="${path}" stroke="${color}" stroke-width="2.6" fill="none" stroke-linecap="round" stroke-linejoin="round" ${k?'stroke-dasharray="5 4"':''}/>`;for(const p of valid)svg+=`<circle cx="${x(p.day).toFixed(1)}" cy="${y(p[f]).toFixed(1)}" r="3.2" fill="${color}"/>`}const leftDay=points[0].day,rightDay=points[points.length-1].day;svg+=onlyOne?`<text x="${left+(width-left-right)/2}" y="${height-7}" fill="#788995" font-size="11" text-anchor="middle">${leftDay.slice(5).replace('-','/')}</text></svg>`:`<text x="${left}" y="${height-7}" fill="#788995" font-size="11">${leftDay.slice(5).replace('-','/')}</text><text x="${width-right}" y="${height-7}" fill="#788995" font-size="11" text-anchor="end">${rightDay.slice(5).replace('-','/')}</text></svg>`;return svg}
+function seriesColor(cat){const names={glucose:'--glucose',weight:'--weight',bp:'--bp'};return getComputedStyle(document.documentElement).getPropertyValue(names[cat]).trim()||'#597787'}
+function renderTrends(){if(trendCat==='weight'&&!db.settings.weight||trendCat==='bp'&&!db.settings.bp)trendCat='glucose';document.querySelectorAll('[data-trend]').forEach(b=>b.classList.toggle('active',b.dataset.trend===trendCat));document.querySelectorAll('[data-period]').forEach(b=>b.classList.toggle('active',Number(b.dataset.period)===period));const records=pointsFor(trendCat,period),stats=$('trendStats'),legend=$('chartLegend');$('a1cBox').classList.add('hidden');if(trendCat==='glucose'){const glucose=records.filter(r=>r.glucose!==null),vals=glucose.map(r=>r.glucose),fast=glucose.filter(r=>r.fasting).map(r=>r.glucose),low=vals.filter(v=>v<70).length,days=dayAggregates(glucose,['glucose']);const twoWeeks=pointsFor('glucose',14).filter(r=>r.glucose!==null),today=localDate(),weekStart=shiftDay(today,-6),lastWeekStart=shiftDay(today,-13),previousWeekEnd=shiftDay(today,-7),thisWeek=twoWeeks.filter(r=>dayOf(r.time)>=weekStart),lastWeek=twoWeeks.filter(r=>dayOf(r.time)>=lastWeekStart&&dayOf(r.time)<=previousWeekEnd);const comparable=new Set(thisWeek.map(r=>dayOf(r.time))).size>=2&&new Set(lastWeek.map(r=>dayOf(r.time))).size>=2;const weeklyDelta=comparable?Math.round(mean(thisWeek.map(r=>r.glucose))-mean(lastWeek.map(r=>r.glucose))):null;const changeText=weeklyDelta===null?'—':(weeklyDelta>0?'↑ +':weeklyDelta<0?'↓ −':'→ ')+Math.abs(weeklyDelta);stats.innerHTML=stat('기록 평균',mean(vals)===null?'—':Math.round(mean(vals)),'mg/dL')+stat('공복 평균',mean(fast)===null?'—':Math.round(mean(fast)),'mg/dL')+stat('최근 7일 변화',changeText,'mg/dL')+stat('70 미만',`${low}`,'건')+stat('최고 혈당',vals.length?Math.max(...vals):'—','mg/dL')+stat('최저 혈당',vals.length?Math.min(...vals):'—','mg/dL');$('trendChart').innerHTML=chartSVG(days,['glucose'],[seriesColor('glucose')],'혈당');legend.innerHTML=`<span><i style="background:${seriesColor('glucose')}"></i>일별 기록 평균</span>`;$('trendNotes').textContent='기간 내 혈당 기록 '+glucose.length+'건. 하루 여러 번 측정한 날은 그날의 평균으로 그래프에 표시합니다. 7일 변화는 직전 7일 평균과의 차이입니다(각 기간에 측정일 2일 이상일 때 표시). 공복·식후 기록 평균은 하루 전체 혈당 평균과 다를 수 있습니다.';
+const past90=pointsFor('glucose',90).filter(r=>r.glucose!==null),values=past90.map(r=>r.glucose),uniqueDays=new Set(past90.map(r=>dayOf(r.time))).size,avg=mean(values),calc=avg===null?null:round((avg+46.7)/28.7,1);const box=$('a1cBox');box.classList.remove('hidden');box.innerHTML=`<h2 style="margin:0 0 6px">당화혈색소 참고 환산</h2>${values.length>=20&&uniqueDays>=14?`<div style="font-size:27px;font-weight:840;color:#315c73">약 ${calc}% <span style="font-size:12px;color:#69808e">참고 계산치</span></div>`:`<div style="font-size:15px;font-weight:780;color:#738a95">기록이 더 필요합니다 (${uniqueDays}일 · ${values.length}건)</div>`}<p class="small-note">최근 90일 기록 평균으로 ADAG 역산식을 적용한 <strong>단순 환산값</strong>입니다. 손끝 채혈의 측정 시각이 불규칙하면 실제 HbA1c와 크게 다를 수 있습니다. 진단·치료 판단에는 혈액검사 결과를 사용하세요.</p>`;
+}else if(trendCat==='weight'){const vals=records.map(r=>r.weight),latest=records.at(-1),first=records[0],delta=first&&latest?round(latest.weight-first.weight,1):null,days=dayAggregates(records,['weight']);stats.innerHTML=stat('최근 체중',latest?latest.weight:'—','kg')+stat('기간 변화',delta===null?'—':(delta>0?'+':'')+delta,'kg')+stat('최근 BMI · '+(latest?bmiAssessment(latest.bmi,latest).label:'분류'),latest?latest.bmi:'—','')+stat('기록',records.length,'건');$('trendChart').innerHTML=chartSVG(days,['weight'],[seriesColor('weight')],'체중');legend.innerHTML=`<span><i style="background:${seriesColor('weight')}"></i>일별 체중</span>`;$('trendNotes').textContent='체중 변화는 같은 시간대에 측정한 기록끼리 비교하면 더 일관적입니다. BMI는 키와 체중으로 계산하며, 설정된 연령·성별에 따라 참고 분류가 달라질 수 있습니다.';
+}else{const sys=records.map(r=>r.sys),dia=records.map(r=>r.dia),pulse=records.filter(r=>r.pulse!==null).map(r=>r.pulse),days=dayAggregates(records,['sys','dia']);const sortedBp=[...records].sort((a,b)=>b.sys-a.sys||b.dia-a.dia),highest=sortedBp[0],lowest=sortedBp.at(-1);stats.innerHTML=stat('수축기 평균',mean(sys)===null?'—':Math.round(mean(sys)),'mmHg')+stat('이완기 평균',mean(dia)===null?'—':Math.round(mean(dia)),'mmHg')+stat('평균 심박수',mean(pulse)===null?'—':Math.round(mean(pulse)),'회/분')+stat('기록',records.length,'건')+stat('최고 혈압',highest?`${highest.sys}/${highest.dia}`:'—','mmHg',true)+stat('최저 혈압',lowest?`${lowest.sys}/${lowest.dia}`:'—','mmHg',true);$('trendChart').innerHTML=chartSVG(days,['sys','dia'],[seriesColor('bp'),db.settings.theme==='dark'?'#887b94':'#bba9c5'],'혈압');legend.innerHTML=`<span><i style="background:${seriesColor('bp')}"></i>수축기</span><span><i style="background:${db.settings.theme==='dark'?'#887b94':'#bba9c5'}"></i>이완기</span>`;$('trendNotes').textContent='한 날짜의 여러 측정값은 평균으로 표시됩니다. 최고·최저 혈압은 선택 기간에서 수축기 기준으로 고른 실제 측정쌍(수축기/이완기)입니다. 혈압은 앉아서 안정된 상태에서 측정한 값을 비교하는 것이 좋습니다.'} $('chartCaption').textContent=`${period}일 변화 · ${typeNames[trendCat]}`}
+load();applyTheme();category=db.settings.homeTab;updateTabs();renderRecent();status();
+// A single extra history entry intercepts accidental Back; a second Back exits.
+let leaveGuardReady=false,lastBackAt=0;
+function armLeaveGuard(){try{history.pushState({healthTrackerGuard:1},'',location.href);leaveGuardReady=true}catch(e){leaveGuardReady=false}}
+armLeaveGuard();
+window.addEventListener('popstate',()=>{
+ if(view!=='home'){editId=null;go('home');lastBackAt=0;armLeaveGuard();return}
+ const now=Date.now();if(now-lastBackAt<2500){leaveGuardReady=false;history.back();return}
+ lastBackAt=now;toast('종료하려면 뒤로가기 한 번 더');armLeaveGuard();
+});
+document.addEventListener('click',onClick);document.addEventListener('touchmove',closeTagTip,{passive:true});document.addEventListener('wheel',closeTagTip,{passive:true});document.addEventListener('keydown',e=>{if(e.key==='Escape')closeTagTip()});
+$('gear').addEventListener('click',()=>go('settings'));
+$('entryForm').addEventListener('submit',e=>{e.preventDefault();const top=$('home').scrollTop;try{const record=newRecord();if(!record)return;if(saveRecord(record)){resetForm();renderRecent();$('home').scrollTop=top;if(record.type==='glucose'&&record.glucose!==null&&record.glucose<70)toast('저혈당 수치입니다. 대처 지침을 확인하세요.',true)}}catch(ex){toast(ex.message,true)}});
+$('dateToggle').addEventListener('click',()=>showDatePanel(!timePanelOpen));
+$('autoDate').addEventListener('click',()=>{manualDate=false;appliedTime='';showDatePanel(false);predict();toast('현재 시각을 사용합니다')});
+$('dateApply').addEventListener('click',applyDateValue);
+$('fastingBtn').addEventListener('click',()=>{fasting=!fasting;$('fastingBtn').setAttribute('aria-pressed',String(fasting));$('fastIcon').textContent=fasting?'✓':'○';predict()});
+$('entryGlucose').addEventListener('input',predict);
+$('entryDose').addEventListener('input',()=>{doseTouched=true;autoDose=false;$('suggestLine').classList.add('hidden')});
+$('entryWeight').addEventListener('input',updateBMI);$('entryHeight').addEventListener('input',updateBMI);
+$('unitToggle').addEventListener('click',e=>{e.stopPropagation();const menu=$('unitMenu'),hidden=menu.classList.toggle('hidden');$('unitToggle').setAttribute('aria-expanded',String(!hidden))});
+$('memoPicker').addEventListener('click',e=>{e.stopPropagation();const menu=$('memoMenu'),hidden=menu.classList.toggle('hidden');$('memoPicker').setAttribute('aria-expanded',String(!hidden))});
+document.addEventListener('click',e=>{if(!e.target.closest('.unit-control')){$('unitMenu').classList.add('hidden');$('unitToggle').setAttribute('aria-expanded','false')}if(!e.target.closest('.memo-wrap')){$('memoMenu').classList.add('hidden');$('memoPicker').setAttribute('aria-expanded','false')}});
+$('prevDate').addEventListener('click',()=>{selectedDay=shiftDay(selectedDay,-1);editId=null;$('recentList').scrollTop=0;renderRecent()});
+$('nextDate').addEventListener('click',()=>{selectedDay=shiftDay(selectedDay,1);editId=null;$('recentList').scrollTop=0;renderRecent()});
+$('currentDate').addEventListener('click',()=>{selectedDay=localDate();editId=null;$('recentList').scrollTop=0;renderRecent()});
+$('openHistory').addEventListener('click',()=>{editId=null;go('history')});
+$('openTrend').addEventListener('click',()=>{editId=null;trendCat=category;go('trends')});
+$('setHomeTab').addEventListener('change',e=>{const tab=e.target.value;if(!K.includes(tab)||(tab==='weight'&&!db.settings.weight)||(tab==='bp'&&!db.settings.bp)){e.target.value=db.settings.homeTab;return}if(update(()=>{db.settings.homeTab=tab}))toast('첫 화면 설정 완료');else e.target.value=db.settings.homeTab});
+$('setDark').addEventListener('change',e=>{const before=db.settings.theme;const desired=e.target.checked?'dark':'light';if(update(()=>{db.settings.theme=desired})){applyTheme();toast(desired==='dark'?'다크 모드 켜짐':'다크 모드 꺼짐')}else{$('setDark').checked=before==='dark'}});
+for(const [el,key] of [['setInsulin','insulin'],['setWeight','weight'],['setBP','bp']])$(el).addEventListener('change',e=>{if(update(()=>{db.settings[key]=e.target.checked;if(!e.target.checked&&db.settings.homeTab===({weight:'weight',bp:'bp'}[key]))db.settings.homeTab='glucose'})){updateTabs();fillSettings();toast('설정 저장 완료')}});
+document.querySelectorAll('input[name="order"]').forEach(el=>el.addEventListener('change',e=>{if(update(()=>{db.settings.order=e.target.value;db.settings.orderV2=true})){refreshLists();toast('정렬 순서를 변경했습니다.')}}));
+$('saveProfile').addEventListener('click',()=>{const raw=$('setAge').value.trim(),age=raw===''?null:Number(raw),sex=$('setSex').value;if(age!==null&&(!Number.isInteger(age)||age<0||age>120)){toast('만 나이를 확인해 주세요.',true);return}if(age!==null&&age<19&&age>=2&&!sex){toast('소아·청소년은 성별도 선택해 주세요.',true);return}if(update(()=>{db.settings.age=age;db.settings.sex=sex})){refreshLists();updateBMI();toast('사용자 정보 저장 완료')}});
+$('heightLock').addEventListener('change',e=>{const checked=e.target.checked;const input=$('entryHeight');if(checked){const h=Number(input.value);if(!Number.isFinite(h)||h<80||h>250){e.target.checked=false;toast('키를 먼저 입력해 주세요.',true);return}if(update(()=>{db.settings.fixedHeight=round(h,1)})){applyHeight();updateBMI();toast('키 고정 완료')}else e.target.checked=false}else{if(update(()=>{db.settings.fixedHeight=null})){applyHeight();updateBMI();toast('키 고정 해제')}else e.target.checked=true}});
+$('saveRules').addEventListener('click',()=>{const low=Number($('setLow').value),high=Number($('setHigh').value),step=Number($('setStep').value);if(!Number.isInteger(low)||low<1||!Number.isInteger(high)||high>1000||high<=low||!Number.isFinite(step)||step<=0||step>100){toast('조절 기준을 확인해 주세요.',true);return}if(update(()=>{db.settings.low=low;db.settings.high=high;db.settings.step=round(step)})){predict();toast('계산 기준을 저장했습니다.')}});
+$('exportJSON').addEventListener('click',()=>exportFile(JSON.stringify({...db,exportedAt:new Date().toISOString()},null,2),'application/json;charset=utf-8','건강기록_백업_'+localDate()+'.json'));
+$('exportCSV').addEventListener('click',exportCSV);
+$('importJSON').addEventListener('click',()=>$('fileInput').click());
+$('fileInput').addEventListener('change',async e=>{const file=e.target.files?.[0];if(!file)return;try{await importBackup(file)}catch(ex){toast('불러오기 실패: '+ex.message,true)}finally{e.target.value=''}});
+$('clearAll').addEventListener('click',()=>{if(!confirm('모든 기록을 삭제하시겠습니까?'))return;if(!confirm('백업 없이 삭제하면 복원할 수 없습니다. 계속할까요?'))return;if(update(()=>{db.records=[]})){editId=null;refreshLists();toast('삭제 완료')}});
+})();
+</script>
+<script>
+if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost')) {
+  window.addEventListener('load', () => navigator.serviceWorker.register('./sw.js', {scope:'./'}).catch(() => {}));
+}
+</script>
+</body>
+</html>

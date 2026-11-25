@@ -6,6 +6,14 @@
   <meta name="description" content="DunDunGames가 만드는 작은 웹 프로젝트와 인터랙티브 실험을 만나보세요.">
   <title>실험실 | DunDunGames</title>
   <link rel="stylesheet" href="../assets/css/styles.css">
+  <style>
+    .project-card.health-project {background:linear-gradient(155deg,#e9f4f0 0%,#edf3fb 65%,#f7f6fb 100%);border-color:#cbded7}
+    .health-actions {display:flex;flex-wrap:wrap;gap:0.65rem;margin-top:1rem}
+    .health-actions a {display:inline-flex;align-items:center;justify-content:center;min-height:43px;padding:0.65rem 0.95rem;border-radius:10px;border:1px solid #547c72;background:#fff;color:#224b44;font-size:0.95rem;font-weight:750;text-decoration:none}
+    .health-actions a:first-child {background:#285e51;color:#fff;border-color:#285e51}
+    .health-actions a:hover {filter:brightness(.96)}
+    .health-project .privacy-note {font-size:0.81rem;color:#526e67;line-height:1.45}
+  </style>
 </head>
 <body>
   <a class="skip-link" href="#main">본문으로 건너뛰기</a>
@@ -49,6 +57,18 @@
         </div>
         <span class="project-arrow" aria-hidden="true">↗</span>
       </a>
+      <article class="project-card health-project">
+        <span class="project-number">Tool 002</span>
+        <div>
+          <h2>건강 기록장</h2>
+          <p>혈당·인슐린, 키·체중·BMI, 혈압·심박수를 간편하게 기록하고 변화 추세를 확인하는 도구.</p>
+          <p class="privacy-note">측정 기록은 사용 중인 브라우저에 저장됩니다. 정기적으로 백업해 주세요.</p>
+        </div>
+        <div class="health-actions">
+          <a href="health-tracker/">앱 열기</a>
+          <a href="health-tracker/index.html" download="건강_기록장.html">HTML 다운로드</a>
+        </div>
+      </article>
       <div class="project-card coming-soon">
         <span class="project-number">More soon</span>
         <div>
